@@ -1,0 +1,133 @@
+---
+// mimo — early-access teaser. Single screen. VIBE ONLY (see CLAUDE.md).
+// Intentionally plain: the design team owns all visuals via design tokens.
+import '../styles/global.css';
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+
+		<!-- TODO(design): replace the placeholder favicon and /og-image.png with real brand assets. -->
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+
+		<title>mimo — early access</title>
+		<meta name="description" content="Join the early-access list." />
+
+		<!-- Open Graph (vibe-only, no product specifics) -->
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="mimo — early access" />
+		<meta property="og:description" content="Join the early-access list." />
+		<meta property="og:image" content="/og-image.png" />
+
+		<!-- Twitter card -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content="mimo — early access" />
+		<meta name="twitter:description" content="Join the early-access list." />
+		<meta name="twitter:image" content="/og-image.png" />
+	</head>
+	<body class="font-sans text-ink bg-surface">
+		<main class="min-h-screen flex flex-col items-center justify-center gap-stack p-gutter">
+			<!-- 1. Wordmark (placeholder) -->
+			<a href="/" class="font-display text-2xl" aria-label="mimo home">mimo</a>
+
+			<!-- 2. Mood line — PLACEHOLDER copy, no product specifics -->
+			<p class="text-muted max-w-prose text-center">
+				[placeholder mood line — short, evocative, no product specifics]
+			</p>
+
+			<!-- 3 + 4. Early-access form: three inputs, submit, quiet success state -->
+			<form id="signup-form" novalidate class="flex flex-col gap-stack w-full max-w-sm">
+				<label class="flex flex-col gap-1">
+					<span>Email</span>
+					<input
+						type="email"
+						name="email"
+						required
+						autocomplete="email"
+						placeholder="you@example.com"
+						class="border border-line rounded-base p-2"
+					/>
+				</label>
+
+				<label class="flex flex-col gap-1">
+					<span>What stage are you in?</span>
+					<select name="stage" required class="border border-line rounded-base p-2">
+						<option value="" disabled selected>Select one…</option>
+						<option value="expecting">Expecting</option>
+						<option value="new-parent">New parent</option>
+						<option value="just-curious">Just curious</option>
+					</select>
+				</label>
+
+				<label class="flex flex-col gap-1">
+					<span>How did you hear about us?</span>
+					<select name="referral" required class="border border-line rounded-base p-2">
+						<option value="" disabled selected>Select one…</option>
+						<option value="instagram">Instagram</option>
+						<option value="tiktok">TikTok</option>
+						<option value="friend">A friend</option>
+						<option value="other">Other</option>
+					</select>
+				</label>
+
+				<!-- Validation messaging (client-side only) -->
+				<p id="form-error" role="alert" hidden class="text-muted"></p>
+
+				<button type="submit" class="border border-line rounded-base p-2 bg-brand text-brand-contrast">
+					Join the early-access list
+				</button>
+			</form>
+
+			<!-- Quiet success state (revealed after valid submit) -->
+			<p id="success-message" role="status" hidden>You're on the list</p>
+		</main>
+
+		<!-- 5. Minimal footer — placeholder contact + social handles -->
+		<footer class="p-gutter text-muted text-center text-sm">
+			<p>
+				<a href="mailto:hello@example.com">hello@example.com</a>
+				<span aria-hidden="true"> · </span>
+				<span>@placeholder</span>
+				<span aria-hidden="true"> · </span>
+				<span>@placeholder</span>
+			</p>
+			<p>
+				<a href="/privacy">Privacy</a>
+				<span aria-hidden="true"> · </span>
+				<a href="/cookies">Cookies</a>
+			</p>
+		</footer>
+
+		<script>
+			const form = document.getElementById('signup-form') as HTMLFormElement | null;
+			const errorEl = document.getElementById('form-error');
+			const successEl = document.getElementById('success-message');
+
+			form?.addEventListener('submit', (event) => {
+				event.preventDefault();
+
+				// Client-side validation only.
+				if (!form.checkValidity()) {
+					if (errorEl) {
+						errorEl.textContent = 'Please complete all fields with a valid email.';
+						errorEl.hidden = false;
+					}
+					form.reportValidity();
+					return;
+				}
+
+				if (errorEl) errorEl.hidden = true;
+
+				// TODO: connect email/data destination here
+				// (No network request is made — we only reveal the success state.)
+
+				form.hidden = true;
+				if (successEl) successEl.hidden = false;
+			});
+		</script>
+	</body>
+</html>

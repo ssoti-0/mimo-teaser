@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/*
+  DESIGN TOKENS — placeholder slots for the design team.
+
+  These are intentionally neutral/undecided values. The design team owns ALL
+  visuals. Set real brand values here ONLY. Do not hardcode colors, fonts,
+  spacing, or radii anywhere else in the project — reference these tokens
+  (e.g. `bg-brand`, `text-ink`, `font-sans`, `rounded-base`, `p-gutter`).
+
+  Tailwind v4 `@theme` exposes each entry as a utility + CSS variable.
+*/
+@theme {
+  /* --- Colors -------------------------------------------------------------
+     TODO(design): set the brand palette. Placeholders are plain grayscale so
+     the page reads as an unstyled skeleton, not a finished look. */
+  --color-brand: #000000;        /* TODO(design): primary brand color */
+  --color-brand-contrast: #ffffff; /* TODO(design): text/icon color on brand */
+  --color-ink: #111111;          /* TODO(design): default body text color */
+  --color-muted: #666666;        /* TODO(design): secondary / hint text color */
+  --color-surface: #ffffff;      /* TODO(design): page background color */
+  --color-line: #cccccc;         /* TODO(design): borders / dividers color */
+
+  /* --- Typography ---------------------------------------------------------
+     TODO(design): set brand typefaces. Defaults fall back to system stacks. */
+  --font-sans: ui-sans-serif, system-ui, sans-serif; /* TODO(design): body font */
+  --font-display: ui-sans-serif, system-ui, sans-serif; /* TODO(design): wordmark / headings font */
+
+  /* --- Spacing ------------------------------------------------------------
+     TODO(design): set the spacing rhythm used for layout gutters & stacks. */
+  --spacing-gutter: 1.5rem;  /* TODO(design): outer page padding */
+  --spacing-stack: 1rem;     /* TODO(design): vertical gap between elements */
+
+  /* --- Radius -------------------------------------------------------------
+     TODO(design): set the corner radius used by inputs / buttons. */
+  --radius-base: 0.25rem;    /* TODO(design): default control radius */
+}
