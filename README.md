@@ -1,6 +1,6 @@
-# mimo — teaser
+# mīmo — teaser
 
-Pre-launch early-access teaser. Design skeleton — visuals owned by the design team. See CLAUDE.md.
+Pre-launch teaser landing page for mīmo, built with Astro and Tailwind CSS.
 
 ## Run
 
@@ -10,5 +10,10 @@ npm run dev   # start the dev server
 npm run build # build for production
 ```
 
-## For designers
-Start in the design tokens file: `src/styles/global.css` (the `@theme` block).
+## Structure
+
+- `src/pages/index.astro` — main landing page
+- `src/pages/privacy.astro` — privacy placeholder page
+- `src/pages/cookies.astro` — cookies placeholder page
+- `src/styles/global.css` — design tokens and section styling
+- `public/photos/mimo-nursery-vertical.png` — hero image

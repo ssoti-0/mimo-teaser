@@ -1,133 +1,231 @@
 ---
-// mimo — early-access teaser. Single screen. VIBE ONLY (see CLAUDE.md).
-// Intentionally plain: the design team owns all visuals via design tokens.
 import '../styles/global.css';
+
+const title = 'mīmo — a quiet layer of care';
+const description = 'mīmo is a camera-free, contact-free baby-room companion that senses the night from across the room.';
+
+const proofPoints = [
+  {
+    number: '01',
+    title: 'No lens.',
+    copy: 'The room is sensed, never filmed.',
+  },
+  {
+    number: '02',
+    title: 'No faces stored.',
+    copy: 'There are no faces to review, save, or share.',
+  },
+  {
+    number: '03',
+    title: 'No voices recorded.',
+    copy: 'Words, cries, and conversations are not kept.',
+  },
+  {
+    number: '04',
+    title: 'Nothing worn.',
+    copy: 'No band, sock, patch, or charging ritual on the baby.',
+  },
+];
+
+const nightMoments = [
+  {
+    time: '21:08',
+    state: 'bedtime',
+    title: 'Placed across the room.',
+    copy: 'No wearable to fasten. No camera angle to adjust. mīmo sits away from the crib and starts sensing the room.',
+  },
+  {
+    time: '03:17',
+    state: 'overnight',
+    title: 'Movement, then stillness.',
+    copy: 'mīmo tracks relevant changes without asking you to watch a live feed during the night.',
+  },
+  {
+    time: '07:14',
+    state: 'morning',
+    title: 'A short room summary.',
+    copy: 'The room stayed settled for most of the night, with a short period of movement near morning.',
+  },
+];
 ---
-
+<!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="generator" content={Astro.generator} />
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f6f1e8" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/photos/mimo-nursery-vertical.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/logo/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="fixed top-3 left-3 z-20 -translate-y-24 bg-ink px-4 py-2 text-paper focus:translate-y-0" href="#main">Skip to the story</a>
 
-		<!-- TODO(design): replace the placeholder favicon and /og-image.png with real brand assets. -->
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+    <main>
+      <div class="image-story">
+        <img class="image-story-background" src="/photos/mimo-nursery-vertical.png" alt="A warm nursery with an early mīmo design on the crib rail and soft bedding in the foreground" width="941" height="1672" fetchpriority="high" />
+        <section class="immersive-hero" id="top" aria-labelledby="hero-title">
+          <div class="shell hero-presence">
+            <div class="hero-mark">
+              <h1 id="hero-title" class="hero-wordmark">mīmo</h1>
+              <p class="hero-motto">a quiet layer of care</p>
+            </div>
+          </div>
+          <a class="scroll-cue" href="#main" aria-label="Scroll to the mīmo story"></a>
+        </section>
 
-		<title>mimo — early access</title>
-		<meta name="description" content="Join the early-access list." />
+        <section class="duvet-story" id="main" aria-labelledby="problem-title">
+          <div class="shell story-grid">
+            <p class="eyebrow">The checking loop</p>
+            <div>
+              <h2 id="problem-title" class="section-title">We found a way to steal your biggest fear</h2>
+              <p class="body-copy">Before they even came to be born you were bombarded with fears. Those stories of nights that never ended, or lives that were changed all because everything was all too quiet.</p>
+              <p class="body-copy">We believe it is not a parent's fault for not having their gaze on their little one all night, let alone feeling shame, or guilt, that they could not constantly watch their babe.</p>
+            </div>
+          </div>
+        </section>
+      </div>
 
-		<!-- Open Graph (vibe-only, no product specifics) -->
-		<meta property="og:type" content="website" />
-		<meta property="og:title" content="mimo — early access" />
-		<meta property="og:description" content="Join the early-access list." />
-		<meta property="og:image" content="/og-image.png" />
+      <section class="page-section bg-surface" aria-labelledby="product-title">
+        <div class="shell story-grid">
+          <p class="eyebrow">Less watching. More rest.</p>
+          <div>
+            <h2 id="product-title" class="section-title">It's a quieter way to know the night was okay.</h2>
+            <p class="body-copy">Most monitors are rear-view mirrors. They tell you what happened or what is happening, that is, if you're lucky. We are tackling that crucial little time period called later. We do not predict, we do not diagnose. We watch smartly and inform calmly.</p>
+            <p class="micro-wedge">No camera. No contact. No noise.</p>
+          </div>
+        </div>
+      </section>
 
-		<!-- Twitter card -->
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content="mimo — early access" />
-		<meta name="twitter:description" content="Join the early-access list." />
-		<meta name="twitter:image" content="/og-image.png" />
-	</head>
-	<body class="font-sans text-ink bg-surface">
-		<main class="min-h-screen flex flex-col items-center justify-center gap-stack p-gutter">
-			<!-- 1. Wordmark (placeholder) -->
-			<a href="/" class="font-display text-2xl" aria-label="mimo home">mimo</a>
+      <section class="scene-story" id="night" aria-label="How mīmo works through the night">
+        <article class="scene-panel scene-privacy" aria-labelledby="scene-privacy-title">
+          <div class="shell scene-layout">
+            <div class="scene-copy">
+              <p class="eyebrow">Privacy</p>
+              <h2 id="scene-privacy-title" class="section-title">No camera in the room.</h2>
+              <p class="body-copy">mīmo has no lens, does not record faces, and does not store voice recordings. It senses from across the room without filming your baby.</p>
+            </div>
+            <ol class="privacy-tiles" aria-label="Privacy commitments">
+              {proofPoints.map((point) => (
+                <li>
+                  <span>{point.number}</span>
+                  <div>
+                    <h3>{point.title}</h3>
+                    <p>{point.copy}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </article>
 
-			<!-- 2. Mood line — PLACEHOLDER copy, no product specifics -->
-			<p class="text-muted max-w-prose text-center">
-				[placeholder mood line — short, evocative, no product specifics]
-			</p>
+        <article class="scene-panel scene-night" aria-labelledby="scene-night-title">
+          <div class="shell scene-layout scene-layout-reverse">
+            <div class="scene-copy">
+              <p class="eyebrow">During the night</p>
+              <h2 id="scene-night-title" class="section-title">Placed across the room.</h2>
+              <p class="body-copy">At bedtime, mīmo sits away from the crib and tracks relevant room changes without contact, cameras, or wearable hardware.</p>
+            </div>
+            <div class="moment-cluster" aria-label="Night sensing examples">
+              {nightMoments.slice(0, 2).map((moment) => (
+                <article class="moment-card">
+                  <div class="moment-card-top">
+                    <time>{moment.time}</time>
+                    <span>{moment.state}</span>
+                  </div>
+                  <div>
+                    <h3>{moment.title}</h3>
+                    <p>{moment.copy}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </article>
 
-			<!-- 3 + 4. Early-access form: three inputs, submit, quiet success state -->
-			<form id="signup-form" novalidate class="flex flex-col gap-stack w-full max-w-sm">
-				<label class="flex flex-col gap-1">
-					<span>Email</span>
-					<input
-						type="email"
-						name="email"
-						required
-						autocomplete="email"
-						placeholder="you@example.com"
-						class="border border-line rounded-base p-2"
-					/>
-				</label>
+        <article class="scene-panel scene-morning" aria-labelledby="scene-morning-title">
+          <div class="shell scene-layout">
+            <div class="scene-copy">
+              <p class="eyebrow">Morning</p>
+              <h2 id="scene-morning-title" class="section-title">One short summary.</h2>
+              <p class="body-copy">Instead of reviewing footage, you get a simple note about whether the room stayed settled and when meaningful movement happened.</p>
+            </div>
+            <article class="summary-card" aria-label="Example morning summary">
+              <div class="summary-card-top">
+                <time>{nightMoments[2].time}</time>
+                <span>{nightMoments[2].state}</span>
+              </div>
+              <h3>{nightMoments[2].title}</h3>
+              <p>{nightMoments[2].copy}</p>
+              <p class="summary-disclaimer">mīmo is a wellness companion, not a medical device.</p>
+            </article>
+          </div>
+        </article>
+      </section>
 
-				<label class="flex flex-col gap-1">
-					<span>What stage are you in?</span>
-					<select name="stage" required class="border border-line rounded-base p-2">
-						<option value="" disabled selected>Select one…</option>
-						<option value="expecting">Expecting</option>
-						<option value="new-parent">New parent</option>
-						<option value="just-curious">Just curious</option>
-					</select>
-				</label>
+      <section class="page-section bg-surface-strong" id="waitlist" aria-labelledby="cta-title">
+        <div class="shell waitlist-layout">
+          <div class="waitlist-heading">
+            <p class="eyebrow mb-5">First homes, soon</p>
+            <h2 id="cta-title" class="section-title waitlist-title">Bring quiet back to the room.</h2>
+          </div>
+          <div>
+            <p class="body-copy mt-0">We are preparing the first mīmo homes. Leave your email and we will write when early reservations open.</p>
+            <form id="waitlist-form" class="waitlist-form mt-10" novalidate>
+              <div class="flex items-end gap-3 max-sm:flex-col max-sm:items-stretch">
+                <label class="flex-1">
+                  <span class="mb-2 block text-[0.8125rem] font-semibold">Email</span>
+                  <input id="email" class="w-full" type="email" name="email" required inputmode="email" autocomplete="email" placeholder="you@example.com" aria-describedby="form-note form-error" />
+                </label>
+                <button class="button max-sm:w-full" type="submit">Join the first homes <span aria-hidden="true">→</span></button>
+              </div>
+              <p id="form-error" class="mt-2 min-h-6 text-[0.8125rem] text-error" role="alert"></p>
+              <p id="form-note" class="m-0 text-[0.8125rem] text-muted">One note when early reservations open. No regular marketing.</p>
+            </form>
+            <p id="success-message" class="mt-10 hidden border-y border-ink py-4" role="status" tabindex="-1">Thank you. We’ll write when early reservations open.</p>
+            <p class="mt-12 text-[0.8125rem] text-muted">mīmo is a wellness companion, not a medical device.</p>
+          </div>
+        </div>
+      </section>
+    </main>
 
-				<label class="flex flex-col gap-1">
-					<span>How did you hear about us?</span>
-					<select name="referral" required class="border border-line rounded-base p-2">
-						<option value="" disabled selected>Select one…</option>
-						<option value="instagram">Instagram</option>
-						<option value="tiktok">TikTok</option>
-						<option value="friend">A friend</option>
-						<option value="other">Other</option>
-					</select>
-				</label>
+    <footer>
+      <div class="shell flex min-h-20 items-center justify-between gap-6 max-sm:flex-col max-sm:items-start max-sm:py-7">
+        <a class="font-display text-[1.75rem] no-underline" href="#top" aria-label="mīmo home">mīmo</a>
+        <p class="m-0 text-[0.8125rem] text-muted">© <span id="copy-year">2026</span> mīmo · Sofia</p>
+        <nav class="flex gap-5" aria-label="Legal and contact"><a class="text-link" href="/privacy/">Privacy</a><a class="text-link" href="/cookies/">Cookies</a><a class="text-link" href="mailto:hello@mimo.baby">Email</a></nav>
+      </div>
+    </footer>
 
-				<!-- Validation messaging (client-side only) -->
-				<p id="form-error" role="alert" hidden class="text-muted"></p>
-
-				<button type="submit" class="border border-line rounded-base p-2 bg-brand text-brand-contrast">
-					Join the early-access list
-				</button>
-			</form>
-
-			<!-- Quiet success state (revealed after valid submit) -->
-			<p id="success-message" role="status" hidden>You're on the list</p>
-		</main>
-
-		<!-- 5. Minimal footer — placeholder contact + social handles -->
-		<footer class="p-gutter text-muted text-center text-sm">
-			<p>
-				<a href="mailto:hello@example.com">hello@example.com</a>
-				<span aria-hidden="true"> · </span>
-				<span>@placeholder</span>
-				<span aria-hidden="true"> · </span>
-				<span>@placeholder</span>
-			</p>
-			<p>
-				<a href="/privacy">Privacy</a>
-				<span aria-hidden="true"> · </span>
-				<a href="/cookies">Cookies</a>
-			</p>
-		</footer>
-
-		<script>
-			const form = document.getElementById('signup-form') as HTMLFormElement | null;
-			const errorEl = document.getElementById('form-error');
-			const successEl = document.getElementById('success-message');
-
-			form?.addEventListener('submit', (event) => {
-				event.preventDefault();
-
-				// Client-side validation only.
-				if (!form.checkValidity()) {
-					if (errorEl) {
-						errorEl.textContent = 'Please complete all fields with a valid email.';
-						errorEl.hidden = false;
-					}
-					form.reportValidity();
-					return;
-				}
-
-				if (errorEl) errorEl.hidden = true;
-
-				// TODO: connect email/data destination here
-				// (No network request is made — we only reveal the success state.)
-
-				form.hidden = true;
-				if (successEl) successEl.hidden = false;
-			});
-		</script>
-	</body>
+    <script>
+      const form = document.getElementById('waitlist-form') as HTMLFormElement | null;
+      const email = document.getElementById('email') as HTMLInputElement | null;
+      const error = document.getElementById('form-error');
+      const success = document.getElementById('success-message');
+      const year = document.getElementById('copy-year');
+      if (year) year.textContent = String(new Date().getFullYear());
+      email?.addEventListener('input', () => {
+        email.removeAttribute('aria-invalid');
+        if (error) error.textContent = '';
+      });
+      form?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!email?.validity.valid || !email.value.trim()) {
+          email?.setAttribute('aria-invalid', 'true');
+          if (error) error.textContent = 'Enter a valid email address.';
+          email?.focus();
+          return;
+        }
+        form.hidden = true;
+        success?.classList.remove('hidden');
+        success?.focus();
+      });
+    </script>
+  </body>
 </html>
