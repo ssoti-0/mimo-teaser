@@ -18,6 +18,7 @@ An Astro/Tailwind teaser landing page for mīmo. The current direction is a warm
 - Privacy and cookies pages are placeholders and should remain simple until legal copy exists.
 
 ## Form
-- Client-side validation only.
-- The data destination is not wired yet.
-- Do not invent an endpoint. Keep the success state local until a backend or form provider is chosen.
+- Client-side validation, then POST to a Firebase Cloud Function (`functions/`) that writes to Firestore in europe-west3. See `functions/README.md` for deploy steps.
+- The endpoint comes from the `PUBLIC_WAITLIST_ENDPOINT` env var (`.env.example`). If unset or the request fails, the form shows an error with a mailto fallback — it never fakes success.
+- Spam protection: hidden `company` honeypot field; the function also dedupes by hashed email.
+- Stored data stays minimal by design: email, timestamp, source. Never add IP or user agent without updating the privacy page.

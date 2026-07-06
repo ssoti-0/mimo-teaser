@@ -185,6 +185,7 @@ const nightMoments = [
           <div>
             <p class="body-copy mt-0">We are preparing the first mīmo homes. Leave your email and we will write when early reservations open.</p>
             <form id="waitlist-form" class="waitlist-form mt-10" novalidate>
+              <input id="company-field" class="hidden" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <div class="flex items-end gap-3 max-sm:flex-col max-sm:items-stretch">
                 <label class="flex-1">
                   <span class="mb-2 block text-[0.8125rem] font-semibold">Email</span>
@@ -221,7 +222,7 @@ const nightMoments = [
         email.removeAttribute('aria-invalid');
         if (error) error.textContent = '';
       });
-      form?.addEventListener('submit', (event) => {
+      form?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (!email?.validity.valid || !email.value.trim()) {
           email?.setAttribute('aria-invalid', 'true');
@@ -229,9 +230,26 @@ const nightMoments = [
           email?.focus();
           return;
         }
-        form.hidden = true;
-        success?.classList.remove('hidden');
-        success?.focus();
+        const button = form.querySelector('button');
+        const honeypot = document.getElementById('company-field') as HTMLInputElement | null;
+        const endpoint = import.meta.env.PUBLIC_WAITLIST_ENDPOINT as string | undefined;
+        if (button) button.disabled = true;
+        if (error) error.textContent = '';
+        try {
+          if (!endpoint) throw new Error('endpoint_not_configured');
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email.value.trim(), company: honeypot?.value ?? '' }),
+          });
+          if (!response.ok) throw new Error('request_failed');
+          form.hidden = true;
+          success?.classList.remove('hidden');
+          success?.focus();
+        } catch {
+          if (error) error.textContent = 'Something went wrong — email hello@mimo.baby and we’ll add you.';
+          if (button) button.disabled = false;
+        }
       });
     </script>
   </body>
