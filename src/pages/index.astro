@@ -70,6 +70,7 @@ const nightMoments = [
     <link rel="preload" href="/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/logo/favicon.svg" />
     <title>{title}</title>
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="fixed top-3 left-3 z-20 -translate-y-24 bg-ink px-4 py-2 text-paper focus:translate-y-0" href="#main">Skip to the story</a>
@@ -89,8 +90,8 @@ const nightMoments = [
 
         <section class="duvet-story" id="main" aria-labelledby="problem-title">
           <div class="shell story-grid">
-            <p class="eyebrow">The checking loop</p>
-            <div>
+            <p class="eyebrow" data-reveal>The checking loop</p>
+            <div data-reveal style="--reveal-delay:.12s">
               <h2 id="problem-title" class="section-title">The quiet is what wakes you up.</h2>
               <p class="body-copy">Long before your baby arrived, you heard the stories — nights that went wrong while everything seemed calm. So you check. And ten minutes later, you check again.</p>
               <p class="body-copy">No parent can watch all night, and no parent should feel guilty for sleeping. You just need a calmer way to know the room is okay.</p>
@@ -101,8 +102,8 @@ const nightMoments = [
 
       <section class="page-section bg-surface" aria-labelledby="product-title">
         <div class="shell story-grid">
-          <p class="eyebrow">Less watching. More rest.</p>
-          <div>
+          <p class="eyebrow" data-reveal>Less watching. More rest.</p>
+          <div data-reveal style="--reveal-delay:.12s">
             <h2 id="product-title" class="section-title">It's a quieter way to know the night was okay.</h2>
             <p class="body-copy">Most monitors show you a live feed and leave the judgment to you — at 3am, half asleep. mīmo works the other way: it pays attention through the night, then tells you what mattered. We do not predict and we do not diagnose.</p>
             <p class="micro-wedge">No camera. No contact. No noise.</p>
@@ -113,14 +114,14 @@ const nightMoments = [
       <section class="scene-story" id="night" aria-label="How mīmo works through the night">
         <article class="scene-panel scene-privacy" aria-labelledby="scene-privacy-title">
           <div class="shell scene-layout">
-            <div class="scene-copy">
+            <div class="scene-copy" data-reveal>
               <p class="eyebrow">Privacy</p>
               <h2 id="scene-privacy-title" class="section-title">No camera in the room.</h2>
               <p class="body-copy">mīmo has no lens, does not record faces, and does not store voice recordings. It senses from across the room without filming your baby.</p>
             </div>
             <ol class="privacy-tiles" aria-label="Privacy commitments">
               {proofPoints.map((point) => (
-                <li>
+                <li data-reveal>
                   <span>{point.number}</span>
                   <div>
                     <h3>{point.title}</h3>
@@ -134,14 +135,14 @@ const nightMoments = [
 
         <article class="scene-panel scene-night" aria-labelledby="scene-night-title">
           <div class="shell scene-layout scene-layout-reverse">
-            <div class="scene-copy">
+            <div class="scene-copy" data-reveal>
               <p class="eyebrow">During the night</p>
               <h2 id="scene-night-title" class="section-title">Placed across the room.</h2>
               <p class="body-copy">At bedtime, mīmo sits away from the crib and tracks relevant room changes without contact, cameras, or wearable hardware.</p>
             </div>
             <div class="moment-cluster" aria-label="Night sensing examples">
               {nightMoments.slice(0, 2).map((moment) => (
-                <article class="moment-card">
+                <article class="moment-card" data-reveal>
                   <div class="moment-card-top">
                     <time>{moment.time}</time>
                     <span>{moment.state}</span>
@@ -158,12 +159,12 @@ const nightMoments = [
 
         <article class="scene-panel scene-morning" aria-labelledby="scene-morning-title">
           <div class="shell scene-layout">
-            <div class="scene-copy">
+            <div class="scene-copy" data-reveal>
               <p class="eyebrow">Morning</p>
               <h2 id="scene-morning-title" class="section-title">One short summary.</h2>
               <p class="body-copy">Instead of reviewing footage, you get a simple note about whether the room stayed settled and when meaningful movement happened.</p>
             </div>
-            <article class="summary-card" aria-label="Example morning summary">
+            <article class="summary-card" aria-label="Example morning summary" data-reveal>
               <div class="summary-card-top">
                 <time>{nightMoments[2].time}</time>
                 <span>{nightMoments[2].state}</span>
@@ -178,13 +179,13 @@ const nightMoments = [
 
       <section class="page-section bg-surface-strong" id="waitlist" aria-labelledby="cta-title">
         <div class="shell waitlist-layout">
-          <div class="waitlist-heading">
+          <div class="waitlist-heading" data-reveal>
             <p class="eyebrow mb-5">First homes, soon</p>
             <h2 id="cta-title" class="section-title waitlist-title">Bring quiet back to the room.</h2>
           </div>
           <div>
-            <p class="body-copy mt-0">We are preparing the first mīmo homes. Leave your email and we will write when early reservations open.</p>
-            <form id="waitlist-form" class="waitlist-form mt-10" novalidate>
+            <p class="body-copy mt-0" data-reveal>We are preparing the first mīmo homes. Leave your email and we will write when early reservations open.</p>
+            <form id="waitlist-form" class="waitlist-form mt-10" data-reveal style="--reveal-delay:.15s" novalidate>
               <input id="company-field" class="hidden" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <div class="flex items-end gap-3 max-sm:flex-col max-sm:items-stretch">
                 <label class="flex-1">
@@ -218,6 +219,21 @@ const nightMoments = [
       const success = document.getElementById('success-message');
       const year = document.getElementById('copy-year');
       if (year) year.textContent = String(new Date().getFullYear());
+      // Scroll-triggered reveals ("the breath" motion system)
+      const revealables = document.querySelectorAll('[data-reveal]');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        revealables.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        }, { threshold: 0.15, rootMargin: '0px 0px -7% 0px' });
+        revealables.forEach((el) => observer.observe(el));
+      }
       email?.addEventListener('input', () => {
         email.removeAttribute('aria-invalid');
         if (error) error.textContent = '';

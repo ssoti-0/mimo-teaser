@@ -166,7 +166,86 @@
   .waitlist-title { max-width: 10ch; font-size: clamp(4rem, 18vw, 5.5rem); }
 }
 
+/* ---------------------------------------------------------------- */
+/* Motion system - "the breath"                                       */
+/* Slow rises, soft focus, and a resting-breath pulse. Everything is  */
+/* gated on the .js class (set inline in <head>) so content is never  */
+/* hidden without JavaScript, and fully disabled for reduced motion.  */
+/* ---------------------------------------------------------------- */
+
+:root {
+  --ease-soft: cubic-bezier(.16, 1, .3, 1);
+  --breath: 4.6s;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(1.8rem); filter: blur(7px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes photo-settle {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(.72); opacity: .5; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+
+@keyframes glow-breathe {
+  0%, 100% { opacity: .3; }
+  50% { opacity: .75; }
+}
+
+/* Hero opening sequence */
+.js .image-story-background { transform-origin: 50% 26%; animation: photo-settle 7s var(--ease-soft) both; }
+.js .hero-wordmark { animation: rise-in 1.5s var(--ease-soft) .25s both; }
+.js .hero-motto { animation: rise-in 1.5s var(--ease-soft) .65s both; }
+.js .scroll-cue { animation: fade-in 1.4s ease 1.5s both; }
+
+/* Breathing scroll cue */
+.scroll-cue::before { width: .5rem; height: .5rem; margin-bottom: .7rem; border-radius: 50%; background: currentColor; animation: breathe var(--breath) ease-in-out infinite; content: ""; }
+
+/* Breathing glow behind the morning summary */
+.summary-card { position: relative; }
+.summary-card::before { position: absolute; inset: -14% -10%; z-index: -1; background: radial-gradient(closest-side, rgba(255, 246, 228, .95), rgba(255, 246, 228, 0)); animation: glow-breathe calc(var(--breath) * 1.35) ease-in-out infinite; content: ""; pointer-events: none; }
+
+/* Scroll-triggered reveals */
+.js [data-reveal] { opacity: 0; transform: translateY(1.6rem); filter: blur(6px); transition: opacity 1.1s var(--ease-soft), transform 1.1s var(--ease-soft), filter 1.1s var(--ease-soft); transition-delay: var(--reveal-delay, 0s); }
+.js [data-reveal].is-visible { opacity: 1; transform: none; filter: none; }
+.js .privacy-tiles li:nth-child(2), .js .moment-card:nth-child(2) { --reveal-delay: .14s; }
+.js .privacy-tiles li:nth-child(3) { --reveal-delay: .28s; }
+.js .privacy-tiles li:nth-child(4) { --reveal-delay: .42s; }
+
+/* Hover life */
+.privacy-tiles li, .moment-card, .summary-card { transition: transform .6s var(--ease-soft), box-shadow .6s var(--ease-soft); }
+@media (hover: hover) {
+  .privacy-tiles li:hover { transform: translateY(-.4rem); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2.2rem 4.6rem rgba(74, 56, 38, .13); }
+  .moment-card:hover, .summary-card:hover { transform: translateY(-.4rem); box-shadow: 0 2.6rem 5.6rem rgba(72, 54, 36, .17); }
+}
+
+/* Link underlines that draw themselves */
+.text-link { text-decoration: none; background-image: linear-gradient(currentColor, currentColor); background-position: 0 100%; background-repeat: no-repeat; background-size: 0% 1px; padding-bottom: .15em; transition: background-size .45s var(--ease-soft); }
+.text-link:hover, .text-link:focus-visible { background-size: 100% 1px; }
+
+/* Form input underline draws on focus */
+.waitlist-form label { position: relative; display: block; }
+.waitlist-form label::after { position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: var(--color-ink); content: ""; transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-soft); }
+.waitlist-form label:focus-within::after { transform: scaleX(1); }
+.waitlist-form input:focus { border-bottom-width: 1px; }
+
+/* Reveal transitions can fight sticky hover-lift transforms; let both compose */
+.js [data-reveal].is-visible:hover { transition-delay: 0s; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .js [data-reveal] { opacity: 1; transform: none; filter: none; }
+  .scroll-cue::before, .summary-card::before { animation: none; }
 }
