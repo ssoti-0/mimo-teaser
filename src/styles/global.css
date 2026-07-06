@@ -207,61 +207,60 @@ html.js footer { background: transparent; }
 }
 
 /* ---------------------------------------------------------------- */
-/* The butterfly — the first thing to wake.                          */
-/* Flies once across the screen at first light, then rests on the    */
-/* morning photo, wings moving at the same breath rhythm as mīmo.    */
+/* The butterfly's journey                                           */
+/* A guardian above the cot at 21:47. It travels the night with you  */
+/* and lands on the signup form at 07:30. Its colors return with the */
+/* light (JS drives position + a brightness/saturation "waking").    */
 /* ---------------------------------------------------------------- */
 
-.bfly { width: 1.75rem; height: auto; fill: #3a2c1b; }
-.bfly .wing { transform-box: fill-box; }
-.bfly .wing-l { transform-origin: 100% 50%; }
-.bfly .wing-r { transform-origin: 0% 50%; }
+.bfly-journey { position: fixed; top: 0; left: 0; z-index: 12; display: none; width: 76px; height: 54px; pointer-events: none; will-change: transform, filter; }
+html.js .bfly-journey { display: block; }
 
-.promise { position: relative; overflow: hidden; }
-.dawn-flight { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.promise .shell { position: relative; z-index: 1; }
-
-.bfly-flying { position: absolute; top: 18%; left: 0; opacity: 0; }
-.first-light .bfly-flying { animation: bfly-drift 12s cubic-bezier(.4, .1, .5, .9) .4s forwards; }
-.first-light .bfly-flying .wing-l { animation: bfly-flap-l 1.05s ease-in-out .4s 12; }
-.first-light .bfly-flying .wing-r { animation: bfly-flap-r 1.05s ease-in-out .4s 12; }
-
-@keyframes bfly-drift {
-  0% { transform: translate(-5vw, 14vh) rotate(10deg); opacity: 0; }
-  7% { opacity: .8; }
-  26% { transform: translate(19vw, -2vh) rotate(-7deg); }
-  48% { transform: translate(41vw, 8vh) rotate(9deg); }
-  70% { transform: translate(63vw, -6vh) rotate(-5deg); }
-  90% { opacity: .8; }
-  100% { transform: translate(88vw, -16vh) rotate(7deg); opacity: 0; }
+.bfly-bob { width: 100%; height: 100%; animation: bfly-hover 3.6s ease-in-out infinite; }
+@keyframes bfly-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
 
-@keyframes bfly-flap-l {
-  0%, 100% { transform: scaleX(1) rotate(0deg); }
-  50% { transform: scaleX(.3) rotate(-4deg); }
+.bfly-tilt, .bfly-3d { width: 100%; height: 100%; }
+.bfly-3d { position: relative; perspective: 620px; }
+.bfly-half { position: absolute; top: 0; height: 100%; width: auto; }
+.bfly-half-l { right: 50%; transform-origin: 100% 50%; animation: bfly-flap-left .64s ease-in-out infinite; }
+.bfly-half-r { left: 50%; transform-origin: 0% 50%; animation: bfly-flap-right .64s ease-in-out infinite; }
+
+@keyframes bfly-flap-left {
+  0%, 100% { transform: rotateY(14deg); }
+  50% { transform: rotateY(66deg); }
+}
+@keyframes bfly-flap-right {
+  0%, 100% { transform: rotateY(-14deg); }
+  50% { transform: rotateY(-66deg); }
 }
 
-@keyframes bfly-flap-r {
-  0%, 100% { transform: scaleX(1) rotate(0deg); }
-  50% { transform: scaleX(.3) rotate(4deg); }
+/* Landed on the form: hovering stops, wings ease to the breath rhythm */
+.bfly-journey.landed .bfly-bob { animation: none; }
+.bfly-journey.landed .bfly-half-l { animation: bfly-rest-left var(--breath) ease-in-out infinite; }
+.bfly-journey.landed .bfly-half-r { animation: bfly-rest-right var(--breath) ease-in-out infinite; }
+
+@keyframes bfly-rest-left {
+  0%, 100% { transform: rotateY(52deg); }
+  50% { transform: rotateY(18deg); }
+}
+@keyframes bfly-rest-right {
+  0%, 100% { transform: rotateY(-52deg); }
+  50% { transform: rotateY(-18deg); }
 }
 
-.morning-photo { position: relative; }
-.bfly-perched { position: absolute; top: -.85rem; right: 2.4rem; z-index: 2; width: 1.4rem; fill: #302b25; opacity: .82; transform: rotate(-9deg); }
-.bfly-perched .wing-l { animation: bfly-rest-l var(--breath) ease-in-out infinite; }
-.bfly-perched .wing-r { animation: bfly-rest-r var(--breath) ease-in-out infinite; }
+/* Static fallback: perched by the form when JS is off or motion is reduced */
+.waitlist-side { position: relative; }
+.bfly-static { display: none; position: absolute; top: -3.4rem; right: .6rem; width: 4rem; height: auto; transform: rotate(-8deg); }
+html:not(.js) .bfly-static { display: block; }
 
-@keyframes bfly-rest-l {
-  0%, 100% { transform: scaleX(.55) rotate(-2deg); }
-  50% { transform: scaleX(.95) rotate(0deg); }
-}
-
-@keyframes bfly-rest-r {
-  0%, 100% { transform: scaleX(.55) rotate(2deg); }
-  50% { transform: scaleX(.95) rotate(0deg); }
+@media (max-width: 40rem) {
+  .bfly-journey { width: 58px; height: 41px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bfly-flying { display: none; }
-  .bfly-perched .wing-l, .bfly-perched .wing-r { animation: none; }
+  html.js .bfly-journey { display: none; }
+  .bfly-static { display: block; }
 }

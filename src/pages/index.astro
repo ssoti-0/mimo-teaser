@@ -32,6 +32,16 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
     <a class="fixed top-3 left-3 z-20 -translate-y-24 bg-ink px-4 py-2 text-paper focus:translate-y-0" href="#main">Skip to the story</a>
 
     <div class="sky" aria-hidden="true"></div>
+    <div class="bfly-journey" aria-hidden="true">
+      <div class="bfly-bob">
+        <div class="bfly-tilt">
+          <div class="bfly-3d">
+            <img class="bfly-half bfly-half-l" src="/photos/bfly-left.webp" alt="" width="231" height="324" />
+            <img class="bfly-half bfly-half-r" src="/photos/bfly-right.webp" alt="" width="232" height="324" />
+          </div>
+        </div>
+      </div>
+    </div>
     <p class="night-clock" aria-hidden="true"><time id="night-time" datetime="21:47">21:47</time></p>
 
     <main>
@@ -81,19 +91,6 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
       </section>
 
       <section class="promise" aria-labelledby="promise-title">
-        <div class="dawn-flight" aria-hidden="true">
-          <svg class="bfly bfly-flying" viewBox="0 0 64 44">
-            <g class="wing wing-l">
-              <path d="M31 22 C20 4, 4 5, 7 18 C9 27, 21 27, 31 22 Z" />
-              <path d="M31 24 C22 36, 7 38, 9 29 C11 23, 23 24, 31 24 Z" />
-            </g>
-            <g class="wing wing-r">
-              <path d="M33 22 C44 4, 60 5, 57 18 C55 27, 43 27, 33 22 Z" />
-              <path d="M33 24 C42 36, 57 38, 55 29 C53 23, 41 24, 33 24 Z" />
-            </g>
-            <ellipse cx="32" cy="23" rx="1.6" ry="6.5" />
-          </svg>
-        </div>
         <div class="shell story-grid">
           <p class="eyebrow" data-reveal>First light</p>
           <div data-reveal style="--reveal-delay:.12s">
@@ -112,22 +109,12 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
               <h2 id="cta-title" class="section-title waitlist-title">Bring quiet back to the room.</h2>
             </div>
             <figure class="morning-photo" data-reveal style="--reveal-delay:.15s">
-              <svg class="bfly bfly-perched" viewBox="0 0 64 44" aria-hidden="true">
-                <g class="wing wing-l">
-                  <path d="M31 22 C20 4, 4 5, 7 18 C9 27, 21 27, 31 22 Z" />
-                  <path d="M31 24 C22 36, 7 38, 9 29 C11 23, 23 24, 31 24 Z" />
-                </g>
-                <g class="wing wing-r">
-                  <path d="M33 22 C44 4, 60 5, 57 18 C55 27, 43 27, 33 22 Z" />
-                  <path d="M33 24 C42 36, 57 38, 55 29 C53 23, 41 24, 33 24 Z" />
-                </g>
-                <ellipse cx="32" cy="23" rx="1.6" ry="6.5" />
-              </svg>
               <img src="/photos/mimo-morning.webp" alt="The same nursery in soft morning light" width="1536" height="1024" loading="lazy" />
               <figcaption>07:30 — and nothing needed you.</figcaption>
             </figure>
           </div>
-          <div>
+          <div class="waitlist-side">
+            <img class="bfly-static" src="/photos/bfly-full.webp" alt="" width="220" height="155" aria-hidden="true" />
             <p class="body-copy mt-0" data-reveal>We are preparing the first mīmo homes. Leave your email and we will write when early reservations open.</p>
             <form id="waitlist-form" class="waitlist-form mt-10" data-reveal style="--reveal-delay:.15s" novalidate>
               <input id="company-field" class="hidden" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
@@ -181,7 +168,6 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
       const NIGHT_SPAN = 24 * 60 + (7 * 60 + 30) - NIGHT_START; // minutes from 21:47 to 07:30
       let ticking = false;
       const paintNight = () => {
-        ticking = false;
         const doc = document.documentElement;
         const max = doc.scrollHeight - window.innerHeight;
         const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
@@ -198,29 +184,100 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
         if (clock) clock.textContent = `${hh}:${mm}`;
         doc.classList.toggle('dawn', p > 0.62);
       };
-      const requestPaint = () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(paintNight);
+      // ------------------------------------------------------------
+      // The butterfly's journey: guardian above the cot at 21:47,
+      // travels the night with you, lands on the signup form at 07:30.
+      // Its colors return with the light.
+      // ------------------------------------------------------------
+      const bfly = document.querySelector('.bfly-journey') as HTMLElement | null;
+      type Anchor = { s: number; vx: number; vy: number };
+      let anchors: Anchor[] = [];
+      let landing: { x: number; docY: number } | null = null;
+      let tiltNow = 0;
+      let lastBx: number | null = null;
+      const computeAnchors = () => {
+        const vh = window.innerHeight;
+        const docMax = document.documentElement.scrollHeight - vh || 1;
+        const spec: Array<[string, number, number]> = [
+          ['.night-hero', 0.66, 0.26],
+          ['.fear-section', 0.8, 0.22],
+          ['.vow-list li:nth-child(1)', 0.74, 0.4],
+          ['.vow-list li:nth-child(2)', 0.28, 0.3],
+          ['.vow-list li:nth-child(3)', 0.76, 0.28],
+          ['.promise', 0.24, 0.32],
+        ];
+        anchors = [];
+        for (const [sel, vx, vy] of spec) {
+          const el = document.querySelector(sel);
+          if (!el) continue;
+          const r = el.getBoundingClientRect();
+          const s = Math.min(1, Math.max(0, (r.top + window.scrollY + r.height / 2 - vh / 2) / docMax));
+          anchors.push({ s, vx, vy });
+        }
+        if (anchors.length) anchors[0].s = 0;
+        anchors.sort((a, b) => a.s - b.s);
+        const btn = document.querySelector('#waitlist-form button');
+        if (btn) {
+          const r = btn.getBoundingClientRect();
+          landing = { x: r.left + r.width / 2, docY: r.top + window.scrollY - 40 };
         }
       };
-      addEventListener('scroll', requestPaint, { passive: true });
-      addEventListener('resize', requestPaint, { passive: true });
-      paintNight();
-
-      // At first light, a butterfly wakes - once.
-      const promiseSection = document.querySelector('.promise');
-      if (promiseSection && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-        const flightObserver = new IntersectionObserver((entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              promiseSection.classList.add('first-light');
-              flightObserver.disconnect();
-            }
-          }
-        }, { threshold: 0.45 });
-        flightObserver.observe(promiseSection);
-      }
+      const smooth = (t: number) => t * t * (3 - 2 * t);
+      const flyTo = (p: number) => {
+        if (!bfly || anchors.length < 2 || !landing) return;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const last = anchors[anchors.length - 1];
+        let x: number;
+        let y: number;
+        if (p >= last.s) {
+          const t = smooth(Math.min(1, (p - last.s) / (1 - last.s || 1)));
+          x = last.vx * vw + (landing.x - last.vx * vw) * t;
+          y = last.vy * vh + (landing.docY - window.scrollY - last.vy * vh) * t;
+        } else {
+          let i = 1;
+          while (i < anchors.length - 1 && p > anchors[i].s) i++;
+          const a = anchors[i - 1];
+          const b = anchors[i];
+          const t = smooth((p - a.s) / (b.s - a.s || 1));
+          x = (a.vx + (b.vx - a.vx) * t) * vw;
+          y = (a.vy + (b.vy - a.vy) * t) * vh;
+        }
+        const landed = p > 0.985;
+        bfly.classList.toggle('landed', landed);
+        const dx = lastBx === null ? 0 : x - lastBx;
+        lastBx = x;
+        tiltNow += (Math.max(-14, Math.min(14, dx * 0.7)) - tiltNow) * 0.2;
+        bfly.style.transform = `translate3d(${x - 38}px, ${y - 27}px, 0) rotate(${landed ? -6 : tiltNow}deg)`;
+        const wake = 0.3 + 0.7 * smooth(p);
+        bfly.style.filter = `brightness(${wake.toFixed(3)}) saturate(${(0.55 + 0.45 * smooth(p)).toFixed(3)})`;
+      };
+      const paintAll = () => {
+        paintNight();
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        flyTo(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+      };
+      const requestAll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(() => {
+            ticking = false;
+            paintAll();
+          });
+        }
+      };
+      addEventListener('scroll', requestAll, { passive: true });
+      addEventListener('resize', () => {
+        computeAnchors();
+        requestAll();
+      }, { passive: true });
+      addEventListener('load', () => {
+        computeAnchors();
+        paintAll();
+      });
+      computeAnchors();
+      paintAll();
 
       // Scroll-triggered reveals ("the breath" motion system)
       const revealables = document.querySelectorAll('[data-reveal]');
