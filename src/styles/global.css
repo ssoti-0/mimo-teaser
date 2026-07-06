@@ -205,3 +205,63 @@ html.js footer { background: transparent; }
   .js [data-reveal] { opacity: 1; transform: none; filter: none; }
   .device-dot, .scroll-cue::after { animation: none; opacity: .85; }
 }
+
+/* ---------------------------------------------------------------- */
+/* The butterfly — the first thing to wake.                          */
+/* Flies once across the screen at first light, then rests on the    */
+/* morning photo, wings moving at the same breath rhythm as mīmo.    */
+/* ---------------------------------------------------------------- */
+
+.bfly { width: 1.75rem; height: auto; fill: #3a2c1b; }
+.bfly .wing { transform-box: fill-box; }
+.bfly .wing-l { transform-origin: 100% 50%; }
+.bfly .wing-r { transform-origin: 0% 50%; }
+
+.promise { position: relative; overflow: hidden; }
+.dawn-flight { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.promise .shell { position: relative; z-index: 1; }
+
+.bfly-flying { position: absolute; top: 18%; left: 0; opacity: 0; }
+.first-light .bfly-flying { animation: bfly-drift 12s cubic-bezier(.4, .1, .5, .9) .4s forwards; }
+.first-light .bfly-flying .wing-l { animation: bfly-flap-l 1.05s ease-in-out .4s 12; }
+.first-light .bfly-flying .wing-r { animation: bfly-flap-r 1.05s ease-in-out .4s 12; }
+
+@keyframes bfly-drift {
+  0% { transform: translate(-5vw, 14vh) rotate(10deg); opacity: 0; }
+  7% { opacity: .8; }
+  26% { transform: translate(19vw, -2vh) rotate(-7deg); }
+  48% { transform: translate(41vw, 8vh) rotate(9deg); }
+  70% { transform: translate(63vw, -6vh) rotate(-5deg); }
+  90% { opacity: .8; }
+  100% { transform: translate(88vw, -16vh) rotate(7deg); opacity: 0; }
+}
+
+@keyframes bfly-flap-l {
+  0%, 100% { transform: scaleX(1) rotate(0deg); }
+  50% { transform: scaleX(.3) rotate(-4deg); }
+}
+
+@keyframes bfly-flap-r {
+  0%, 100% { transform: scaleX(1) rotate(0deg); }
+  50% { transform: scaleX(.3) rotate(4deg); }
+}
+
+.morning-photo { position: relative; }
+.bfly-perched { position: absolute; top: -.85rem; right: 2.4rem; z-index: 2; width: 1.4rem; fill: #302b25; opacity: .82; transform: rotate(-9deg); }
+.bfly-perched .wing-l { animation: bfly-rest-l var(--breath) ease-in-out infinite; }
+.bfly-perched .wing-r { animation: bfly-rest-r var(--breath) ease-in-out infinite; }
+
+@keyframes bfly-rest-l {
+  0%, 100% { transform: scaleX(.55) rotate(-2deg); }
+  50% { transform: scaleX(.95) rotate(0deg); }
+}
+
+@keyframes bfly-rest-r {
+  0%, 100% { transform: scaleX(.55) rotate(2deg); }
+  50% { transform: scaleX(.95) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bfly-flying { display: none; }
+  .bfly-perched .wing-l, .bfly-perched .wing-r { animation: none; }
+}

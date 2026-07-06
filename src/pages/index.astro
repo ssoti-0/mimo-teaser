@@ -81,6 +81,19 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
       </section>
 
       <section class="promise" aria-labelledby="promise-title">
+        <div class="dawn-flight" aria-hidden="true">
+          <svg class="bfly bfly-flying" viewBox="0 0 64 44">
+            <g class="wing wing-l">
+              <path d="M31 22 C20 4, 4 5, 7 18 C9 27, 21 27, 31 22 Z" />
+              <path d="M31 24 C22 36, 7 38, 9 29 C11 23, 23 24, 31 24 Z" />
+            </g>
+            <g class="wing wing-r">
+              <path d="M33 22 C44 4, 60 5, 57 18 C55 27, 43 27, 33 22 Z" />
+              <path d="M33 24 C42 36, 57 38, 55 29 C53 23, 41 24, 33 24 Z" />
+            </g>
+            <ellipse cx="32" cy="23" rx="1.6" ry="6.5" />
+          </svg>
+        </div>
         <div class="shell story-grid">
           <p class="eyebrow" data-reveal>First light</p>
           <div data-reveal style="--reveal-delay:.12s">
@@ -99,6 +112,17 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
               <h2 id="cta-title" class="section-title waitlist-title">Bring quiet back to the room.</h2>
             </div>
             <figure class="morning-photo" data-reveal style="--reveal-delay:.15s">
+              <svg class="bfly bfly-perched" viewBox="0 0 64 44" aria-hidden="true">
+                <g class="wing wing-l">
+                  <path d="M31 22 C20 4, 4 5, 7 18 C9 27, 21 27, 31 22 Z" />
+                  <path d="M31 24 C22 36, 7 38, 9 29 C11 23, 23 24, 31 24 Z" />
+                </g>
+                <g class="wing wing-r">
+                  <path d="M33 22 C44 4, 60 5, 57 18 C55 27, 43 27, 33 22 Z" />
+                  <path d="M33 24 C42 36, 57 38, 55 29 C53 23, 41 24, 33 24 Z" />
+                </g>
+                <ellipse cx="32" cy="23" rx="1.6" ry="6.5" />
+              </svg>
               <img src="/photos/mimo-morning.webp" alt="The same nursery in soft morning light" width="1536" height="1024" loading="lazy" />
               <figcaption>07:30 — and nothing needed you.</figcaption>
             </figure>
@@ -183,6 +207,20 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
       addEventListener('scroll', requestPaint, { passive: true });
       addEventListener('resize', requestPaint, { passive: true });
       paintNight();
+
+      // At first light, a butterfly wakes - once.
+      const promiseSection = document.querySelector('.promise');
+      if (promiseSection && !matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        const flightObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              promiseSection.classList.add('first-light');
+              flightObserver.disconnect();
+            }
+          }
+        }, { threshold: 0.45 });
+        flightObserver.observe(promiseSection);
+      }
 
       // Scroll-triggered reveals ("the breath" motion system)
       const revealables = document.querySelectorAll('[data-reveal]');
