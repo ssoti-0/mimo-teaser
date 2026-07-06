@@ -16,4 +16,4 @@ npm run build # build for production
 - `src/pages/privacy.astro` — privacy placeholder page
 - `src/pages/cookies.astro` — cookies placeholder page
 - `src/styles/global.css` — design tokens and section styling
-- `public/photos/mimo-nursery-vertical.webp` — hero image
+- `public/photos/mimo-night.webp` / `mimo-morning.webp` — night/morning room images

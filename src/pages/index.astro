@@ -2,51 +2,7 @@
 import '../styles/global.css';
 
 const title = 'mīmo — a quiet layer of care';
-const description = 'mīmo is a camera-free, contact-free baby-room companion that senses the night from across the room.';
-
-const proofPoints = [
-  {
-    number: '01',
-    title: 'No lens.',
-    copy: 'The room is sensed, never filmed.',
-  },
-  {
-    number: '02',
-    title: 'No faces stored.',
-    copy: 'There are no faces to review, save, or share.',
-  },
-  {
-    number: '03',
-    title: 'No voices recorded.',
-    copy: 'Words, cries, and conversations are not kept.',
-  },
-  {
-    number: '04',
-    title: 'Nothing worn.',
-    copy: 'No band, sock, patch, or charging ritual on the baby.',
-  },
-];
-
-const nightMoments = [
-  {
-    time: '21:08',
-    state: 'bedtime',
-    title: 'Placed across the room.',
-    copy: 'No wearable to fasten. No camera angle to adjust. mīmo sits away from the crib and starts sensing the room.',
-  },
-  {
-    time: '03:17',
-    state: 'overnight',
-    title: 'Movement, then stillness.',
-    copy: 'mīmo tracks relevant changes without asking you to watch a live feed during the night.',
-  },
-  {
-    time: '07:14',
-    state: 'morning',
-    title: 'A short room summary.',
-    copy: 'The room stayed settled for most of the night, with a short period of movement near morning.',
-  },
-];
+const description = 'mīmo is a quiet layer of care for the baby room. No camera. No contact. No noise. First homes soon.';
 ---
 <!doctype html>
 <html lang="en">
@@ -54,7 +10,7 @@ const nightMoments = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f6f1e8" />
+    <meta name="theme-color" content="#171009" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -75,113 +31,77 @@ const nightMoments = [
   <body>
     <a class="fixed top-3 left-3 z-20 -translate-y-24 bg-ink px-4 py-2 text-paper focus:translate-y-0" href="#main">Skip to the story</a>
 
+    <div class="sky" aria-hidden="true"></div>
+    <p class="night-clock" aria-hidden="true"><time id="night-time" datetime="21:47">21:47</time></p>
+
     <main>
-      <div class="image-story">
-        <img class="image-story-background" src="/photos/mimo-nursery-vertical.webp" alt="A warm nursery with an early mīmo design on the crib rail and soft bedding in the foreground" width="941" height="1672" fetchpriority="high" />
-        <section class="immersive-hero" id="top" aria-labelledby="hero-title">
-          <div class="shell hero-presence">
-            <div class="hero-mark">
-              <h1 id="hero-title" class="hero-wordmark">mīmo</h1>
-              <p class="hero-motto">a quiet layer of care</p>
-            </div>
+      <section class="night-hero" id="top" aria-labelledby="hero-title">
+        <img class="night-photo" src="/photos/mimo-night.webp" alt="A nursery at night: a wooden crib and a star mobile in warm darkness, lit only by a hallway light through the door" width="1536" height="1024" fetchpriority="high" />
+        <div class="hero-veil" aria-hidden="true"></div>
+        <span class="device-dot" aria-hidden="true"></span>
+        <div class="shell hero-presence">
+          <div>
+            <h1 id="hero-title" class="hero-wordmark">mīmo</h1>
+            <p class="hero-motto">a quiet layer of care</p>
           </div>
-          <a class="scroll-cue" href="#main" aria-label="Scroll to the mīmo story"></a>
-        </section>
+        </div>
+        <a class="scroll-cue" href="#main" aria-label="Begin the night"></a>
+      </section>
 
-        <section class="duvet-story" id="main" aria-labelledby="problem-title">
-          <div class="shell story-grid">
-            <p class="eyebrow" data-reveal>The checking loop</p>
-            <div data-reveal style="--reveal-delay:.12s">
-              <h2 id="problem-title" class="section-title">The quiet is what wakes you up.</h2>
-              <p class="body-copy">Long before your baby arrived, you heard the stories — nights that went wrong while everything seemed calm. So you check. And ten minutes later, you check again.</p>
-              <p class="body-copy">No parent can watch all night, and no parent should feel guilty for sleeping. You just need a calmer way to know the room is okay.</p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <section class="page-section bg-surface" aria-labelledby="product-title">
+      <section class="fear-section" id="main" aria-labelledby="fear-title">
         <div class="shell story-grid">
-          <p class="eyebrow" data-reveal>Less watching. More rest.</p>
+          <p class="eyebrow" data-reveal>The checking loop</p>
           <div data-reveal style="--reveal-delay:.12s">
-            <h2 id="product-title" class="section-title">It's a quieter way to know the night was okay.</h2>
-            <p class="body-copy">Most monitors show you a live feed and leave the judgment to you — at 3am, half asleep. mīmo works the other way: it pays attention through the night, then tells you what mattered. We do not predict and we do not diagnose.</p>
-            <p class="micro-wedge">No camera. No contact. No noise.</p>
+            <h2 id="fear-title" class="section-title">The quiet is what wakes you up.</h2>
+            <p class="body-copy">Long before your baby arrived, you heard the stories — nights that went wrong while everything seemed calm. So you check. And ten minutes later, you check again.</p>
+            <p class="body-copy">No parent can watch all night. No parent should have to.</p>
           </div>
         </div>
       </section>
 
-      <section class="scene-story" id="night" aria-label="How mīmo works through the night">
-        <article class="scene-panel scene-privacy" aria-labelledby="scene-privacy-title">
-          <div class="shell scene-layout">
-            <div class="scene-copy" data-reveal>
-              <p class="eyebrow">Privacy</p>
-              <h2 id="scene-privacy-title" class="section-title">No camera in the room.</h2>
-              <p class="body-copy">mīmo has no lens, does not record faces, and does not store voice recordings. It senses from across the room without filming your baby.</p>
-            </div>
-            <ol class="privacy-tiles" aria-label="Privacy commitments">
-              {proofPoints.map((point) => (
-                <li data-reveal>
-                  <span>{point.number}</span>
-                  <div>
-                    <h3>{point.title}</h3>
-                    <p>{point.copy}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </article>
-
-        <article class="scene-panel scene-night" aria-labelledby="scene-night-title">
-          <div class="shell scene-layout scene-layout-reverse">
-            <div class="scene-copy" data-reveal>
-              <p class="eyebrow">During the night</p>
-              <h2 id="scene-night-title" class="section-title">Placed across the room.</h2>
-              <p class="body-copy">At bedtime, mīmo sits away from the crib and tracks relevant room changes without contact, cameras, or wearable hardware.</p>
-            </div>
-            <div class="moment-cluster" aria-label="Night sensing examples">
-              {nightMoments.slice(0, 2).map((moment) => (
-                <article class="moment-card" data-reveal>
-                  <div class="moment-card-top">
-                    <time>{moment.time}</time>
-                    <span>{moment.state}</span>
-                  </div>
-                  <div>
-                    <h3>{moment.title}</h3>
-                    <p>{moment.copy}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </article>
-
-        <article class="scene-panel scene-morning" aria-labelledby="scene-morning-title">
-          <div class="shell scene-layout">
-            <div class="scene-copy" data-reveal>
-              <p class="eyebrow">Morning</p>
-              <h2 id="scene-morning-title" class="section-title">One short summary.</h2>
-              <p class="body-copy">Instead of reviewing footage, you get a simple note about whether the room stayed settled and when meaningful movement happened.</p>
-            </div>
-            <article class="summary-card" aria-label="Example morning summary" data-reveal>
-              <div class="summary-card-top">
-                <time>{nightMoments[2].time}</time>
-                <span>{nightMoments[2].state}</span>
-              </div>
-              <h3>{nightMoments[2].title}</h3>
-              <p>{nightMoments[2].copy}</p>
-              <p class="summary-disclaimer">mīmo is a wellness companion, not a medical device.</p>
-            </article>
-          </div>
-        </article>
+      <section class="vows" aria-labelledby="vows-title">
+        <div class="shell">
+          <p class="eyebrow" data-reveal>What the nursery deserves</p>
+          <h2 id="vows-title" class="sr-only">Three vows</h2>
+          <ol class="vow-list">
+            <li data-reveal>
+              <span class="vow">No camera.</span>
+              <p class="vow-sub">The room is sensed, never filmed.</p>
+            </li>
+            <li data-reveal>
+              <span class="vow">No contact.</span>
+              <p class="vow-sub">Nothing worn, clipped on, or charged on your baby.</p>
+            </li>
+            <li data-reveal>
+              <span class="vow">No noise.</span>
+              <p class="vow-sub">No live feed asking to be watched at 3am.</p>
+            </li>
+          </ol>
+        </div>
       </section>
 
-      <section class="page-section bg-surface-strong" id="waitlist" aria-labelledby="cta-title">
+      <section class="promise" aria-labelledby="promise-title">
+        <div class="shell story-grid">
+          <p class="eyebrow" data-reveal>First light</p>
+          <div data-reveal style="--reveal-delay:.12s">
+            <h2 id="promise-title" class="section-title">A quieter way to know the night was okay.</h2>
+            <p class="body-copy">mīmo keeps the room company through the night and greets you in the morning. That is all we are saying, for now.</p>
+            <p class="micro-wedge">The rest, we would love to show you first.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="morning page-section" id="waitlist" aria-labelledby="cta-title">
         <div class="shell waitlist-layout">
-          <div class="waitlist-heading" data-reveal>
-            <p class="eyebrow mb-5">First homes, soon</p>
-            <h2 id="cta-title" class="section-title waitlist-title">Bring quiet back to the room.</h2>
+          <div>
+            <div class="waitlist-heading" data-reveal>
+              <p class="eyebrow mb-5">First homes, soon</p>
+              <h2 id="cta-title" class="section-title waitlist-title">Bring quiet back to the room.</h2>
+            </div>
+            <figure class="morning-photo" data-reveal style="--reveal-delay:.15s">
+              <img src="/photos/mimo-morning.webp" alt="The same nursery in soft morning light" width="1536" height="1024" loading="lazy" />
+              <figcaption>07:30 — and nothing needed you.</figcaption>
+            </figure>
           </div>
           <div>
             <p class="body-copy mt-0" data-reveal>We are preparing the first mīmo homes. Leave your email and we will write when early reservations open.</p>
@@ -219,6 +139,51 @@ const nightMoments = [
       const success = document.getElementById('success-message');
       const year = document.getElementById('copy-year');
       if (year) year.textContent = String(new Date().getFullYear());
+
+      // ------------------------------------------------------------
+      // One night: sky color and clock follow scroll progress.
+      // 21:47 at the top of the page, 07:30 at the bottom.
+      // ------------------------------------------------------------
+      const sky = document.querySelector('.sky') as HTMLElement | null;
+      const clock = document.getElementById('night-time');
+      const stops: Array<[number, number, number, number]> = [
+        [0.0, 0x17, 0x10, 0x09],
+        [0.3, 0x24, 0x1a, 0x10],
+        [0.55, 0x4a, 0x38, 0x26],
+        [0.78, 0xb1, 0x92, 0x6f],
+        [1.0, 0xf6, 0xf1, 0xe8],
+      ];
+      const NIGHT_START = 21 * 60 + 47;
+      const NIGHT_SPAN = 24 * 60 + (7 * 60 + 30) - NIGHT_START; // minutes from 21:47 to 07:30
+      let ticking = false;
+      const paintNight = () => {
+        ticking = false;
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - window.innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        let i = 1;
+        while (i < stops.length - 1 && p > stops[i][0]) i++;
+        const [p0, r0, g0, b0] = stops[i - 1];
+        const [p1, r1, g1, b1] = stops[i];
+        const t = (p - p0) / (p1 - p0 || 1);
+        const mix = (a: number, b: number) => Math.round(a + (b - a) * Math.min(1, Math.max(0, t)));
+        if (sky) sky.style.background = `rgb(${mix(r0, r1)} ${mix(g0, g1)} ${mix(b0, b1)})`;
+        const minutes = Math.round(NIGHT_START + p * NIGHT_SPAN) % (24 * 60);
+        const hh = String(Math.floor(minutes / 60)).padStart(2, '0');
+        const mm = String(minutes % 60).padStart(2, '0');
+        if (clock) clock.textContent = `${hh}:${mm}`;
+        doc.classList.toggle('dawn', p > 0.62);
+      };
+      const requestPaint = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(paintNight);
+        }
+      };
+      addEventListener('scroll', requestPaint, { passive: true });
+      addEventListener('resize', requestPaint, { passive: true });
+      paintNight();
+
       // Scroll-triggered reveals ("the breath" motion system)
       const revealables = document.querySelectorAll('[data-reveal]');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
@@ -234,6 +199,7 @@ const nightMoments = [
         }, { threshold: 0.15, rootMargin: '0px 0px -7% 0px' });
         revealables.forEach((el) => observer.observe(el));
       }
+
       email?.addEventListener('input', () => {
         email.removeAttribute('aria-invalid');
         if (error) error.textContent = '';
@@ -259,7 +225,6 @@ const nightMoments = [
         };
         if (button) button.disabled = true;
         if (error) error.textContent = '';
-        // Honeypot tripped: pretend success, store nothing.
         if (honeypot?.value) {
           showSuccess();
           return;
@@ -281,8 +246,6 @@ const nightMoments = [
               source: 'teaser',
             });
           } catch (err: unknown) {
-            // Rules are create-only, so a resubmit of an existing email is
-            // rejected with permission-denied — that's "already signed up".
             if ((err as { code?: string })?.code !== 'permission-denied') throw err;
           }
           showSuccess();
