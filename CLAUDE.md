@@ -18,7 +18,8 @@ An Astro/Tailwind teaser landing page for mīmo. The current direction is a warm
 - Privacy and cookies pages are placeholders and should remain simple until legal copy exists.
 
 ## Form
-- Client-side validation, then POST to a Firebase Cloud Function (`functions/`) that writes to Firestore in europe-west3. See `functions/README.md` for deploy steps.
-- The endpoint comes from the `PUBLIC_WAITLIST_ENDPOINT` env var (`.env.example`). If unset or the request fails, the form shows an error with a mailto fallback — it never fakes success.
-- Spam protection: hidden `company` honeypot field; the function also dedupes by hashed email.
+- Client-side validation, then a direct Firestore write (lazy-loaded firebase-firestore-lite from gstatic CDN, only on submit — keeps the page light). No server. See `WAITLIST_SETUP.md`.
+- All enforcement lives in `firestore.rules`: create-only, no client reads, email == doc ID (duplicate-proof), format validation, server timestamp. Never loosen these rules without a security review.
+- Config via `PUBLIC_FIREBASE_API_KEY` + `PUBLIC_FIREBASE_PROJECT_ID` (`.env.example`). If unset or the write fails, the form shows an error with a mailto fallback — it never fakes success. A resubmitted email gets permission-denied from the create-only rules; the client treats that as "already signed up" (success).
+- Spam protection: hidden `company` honeypot field client-side, rules validation server-side.
 - Stored data stays minimal by design: email, timestamp, source. Never add IP or user agent without updating the privacy page.

@@ -222,6 +222,7 @@ const nightMoments = [
         email.removeAttribute('aria-invalid');
         if (error) error.textContent = '';
       });
+      let firebaseApp: unknown;
       form?.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (!email?.validity.valid || !email.value.trim()) {
@@ -232,20 +233,43 @@ const nightMoments = [
         }
         const button = form.querySelector('button');
         const honeypot = document.getElementById('company-field') as HTMLInputElement | null;
-        const endpoint = import.meta.env.PUBLIC_WAITLIST_ENDPOINT as string | undefined;
-        if (button) button.disabled = true;
-        if (error) error.textContent = '';
-        try {
-          if (!endpoint) throw new Error('endpoint_not_configured');
-          const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: email.value.trim(), company: honeypot?.value ?? '' }),
-          });
-          if (!response.ok) throw new Error('request_failed');
+        const apiKey = import.meta.env.PUBLIC_FIREBASE_API_KEY as string | undefined;
+        const projectId = import.meta.env.PUBLIC_FIREBASE_PROJECT_ID as string | undefined;
+        const clean = email.value.trim().toLowerCase();
+        const showSuccess = () => {
           form.hidden = true;
           success?.classList.remove('hidden');
           success?.focus();
+        };
+        if (button) button.disabled = true;
+        if (error) error.textContent = '';
+        // Honeypot tripped: pretend success, store nothing.
+        if (honeypot?.value) {
+          showSuccess();
+          return;
+        }
+        try {
+          if (!apiKey || !projectId) throw new Error('firebase_not_configured');
+          if (clean.length > 254 || !/^[^\s@/]+@[^\s@/]+\.[^\s@/]{2,}$/.test(clean)) throw new Error('invalid_email');
+          const cdn = 'https://www.gstatic.com/firebasejs/12.15.0';
+          const [{ initializeApp }, { getFirestore, doc, setDoc, serverTimestamp }] = await Promise.all([
+            import(/* @vite-ignore */ `${cdn}/firebase-app.js`),
+            import(/* @vite-ignore */ `${cdn}/firebase-firestore-lite.js`),
+          ]);
+          firebaseApp ??= initializeApp({ apiKey, projectId });
+          const db = getFirestore(firebaseApp);
+          try {
+            await setDoc(doc(db, 'waitlist', clean), {
+              email: clean,
+              createdAt: serverTimestamp(),
+              source: 'teaser',
+            });
+          } catch (err: unknown) {
+            // Rules are create-only, so a resubmit of an existing email is
+            // rejected with permission-denied — that's "already signed up".
+            if ((err as { code?: string })?.code !== 'permission-denied') throw err;
+          }
+          showSuccess();
         } catch {
           if (error) error.textContent = 'Something went wrong — email hello@mimo.baby and we’ll add you.';
           if (button) button.disabled = false;

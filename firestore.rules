@@ -1,8 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // All writes go through the Cloud Function (Admin SDK bypasses rules).
-    // No client may read or write anything directly.
+
+    // Waitlist: the browser may CREATE a signup, nothing else.
+    // - No reads, updates, or deletes from any client, ever.
+    // - Document ID must equal the (lowercased) email, so duplicates are
+    //   structurally impossible and resubmits are rejected.
+    // - Exactly three fields, format-checked here, server timestamp enforced.
+    match /waitlist/{email} {
+      allow read, update, delete: if false;
+      allow create: if
+        request.resource.data.keys().hasOnly(['email', 'createdAt', 'source']) &&
+        request.resource.data.email is string &&
+        request.resource.data.email == email &&
+        email == email.lower() &&
+        email.size() <= 254 &&
+        email.matches('^[^\\s@/]+@[^\\s@/]+\\.[^\\s@/]{2,}$') &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.source == 'teaser';
+    }
+
+    // Everything else: locked.
     match /{document=**} {
       allow read, write: if false;
     }
