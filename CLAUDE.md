@@ -13,7 +13,7 @@ An Astro/Tailwind teaser landing page for mīmo. The current direction is a warm
 ## Implementation notes
 - Main page: `src/pages/index.astro`
 - Shared styles/tokens: `src/styles/global.css`
-- Hero image: `public/photos/mimo-nursery-vertical.png`
+- Hero image: `public/photos/mimo-nursery-vertical.webp`
 - Fonts: `public/fonts/`
 - Privacy and cookies pages are placeholders and should remain simple until legal copy exists.
 

@@ -55,12 +55,19 @@ const nightMoments = [
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f6f1e8" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content="/photos/mimo-nursery-vertical.png" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:site_name" content="mīmo" />
+    <meta property="og:image" content={new URL('/og-image.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={new URL('/og-image.jpg', Astro.site)} />
     <link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/logo/favicon.svg" />
     <title>{title}</title>
   </head>
@@ -69,7 +76,7 @@ const nightMoments = [
 
     <main>
       <div class="image-story">
-        <img class="image-story-background" src="/photos/mimo-nursery-vertical.png" alt="A warm nursery with an early mīmo design on the crib rail and soft bedding in the foreground" width="941" height="1672" fetchpriority="high" />
+        <img class="image-story-background" src="/photos/mimo-nursery-vertical.webp" alt="A warm nursery with an early mīmo design on the crib rail and soft bedding in the foreground" width="941" height="1672" fetchpriority="high" />
         <section class="immersive-hero" id="top" aria-labelledby="hero-title">
           <div class="shell hero-presence">
             <div class="hero-mark">
@@ -84,9 +91,9 @@ const nightMoments = [
           <div class="shell story-grid">
             <p class="eyebrow">The checking loop</p>
             <div>
-              <h2 id="problem-title" class="section-title">We found a way to steal your biggest fear</h2>
-              <p class="body-copy">Before they even came to be born you were bombarded with fears. Those stories of nights that never ended, or lives that were changed all because everything was all too quiet.</p>
-              <p class="body-copy">We believe it is not a parent's fault for not having their gaze on their little one all night, let alone feeling shame, or guilt, that they could not constantly watch their babe.</p>
+              <h2 id="problem-title" class="section-title">The quiet is what wakes you up.</h2>
+              <p class="body-copy">Long before your baby arrived, you heard the stories — nights that went wrong while everything seemed calm. So you check. And ten minutes later, you check again.</p>
+              <p class="body-copy">No parent can watch all night, and no parent should feel guilty for sleeping. You just need a calmer way to know the room is okay.</p>
             </div>
           </div>
         </section>
@@ -97,7 +104,7 @@ const nightMoments = [
           <p class="eyebrow">Less watching. More rest.</p>
           <div>
             <h2 id="product-title" class="section-title">It's a quieter way to know the night was okay.</h2>
-            <p class="body-copy">Most monitors are rear-view mirrors. They tell you what happened or what is happening, that is, if you're lucky. We are tackling that crucial little time period called later. We do not predict, we do not diagnose. We watch smartly and inform calmly.</p>
+            <p class="body-copy">Most monitors show you a live feed and leave the judgment to you — at 3am, half asleep. mīmo works the other way: it pays attention through the night, then tells you what mattered. We do not predict and we do not diagnose.</p>
             <p class="micro-wedge">No camera. No contact. No noise.</p>
           </div>
         </div>
