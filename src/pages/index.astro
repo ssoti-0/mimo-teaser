@@ -61,7 +61,6 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
       <section class="night-hero" id="top" aria-labelledby="hero-title">
         <img class="night-photo" src="/photos/mimo-night.webp" alt="A nursery at night: a wooden crib and a star mobile in warm darkness, lit only by a hallway light through the door" width="1536" height="1024" fetchpriority="high" />
         <div class="hero-veil" aria-hidden="true"></div>
-        <span class="device-dot" aria-hidden="true"></span>
         <div class="shell hero-presence">
           <div>
             <h1 id="hero-title" class="hero-wordmark">mīmo</h1>
@@ -273,6 +272,23 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
           scale: a.scale + (b.scale - a.scale) * t,
         };
       };
+      // Pluggable creature: drop a Lottie file at public/creature/butterfly.json
+      // and it replaces the vector art inside the same flight rig. Playback
+      // speed follows travel speed; nothing else changes.
+      let bflyAnim: { setSpeed(n: number): void } | null = null;
+      const mountLottie = async () => {
+        try {
+          const head = await fetch('/creature/butterfly.json', { method: 'HEAD' });
+          if (!head.ok) return;
+          const lottie = (await import('lottie-web')).default;
+          const host = document.querySelector('.bfly-3d') as HTMLElement | null;
+          if (!host) return;
+          host.innerHTML = '';
+          bflyAnim = lottie.loadAnimation({ container: host, renderer: 'svg', loop: true, autoplay: true, path: '/creature/butterfly.json' });
+        } catch { /* keep the vector butterfly */ }
+      };
+      mountLottie();
+
       // Inertia state
       let bx = 0;
       let by = 0;
@@ -314,6 +330,7 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
           // Wing-beat follows real travel speed: gliding = slow, hurrying = quicker
           const flap = landed ? 0 : Math.max(0.55, Math.min(1.4, 1.35 - speed * 0.05));
           if (flap) bfly.style.setProperty('--flap', `${flap.toFixed(2)}s`);
+          if (bflyAnim) bflyAnim.setSpeed(landed ? 0.3 : Math.max(0.55, Math.min(1.9, 0.55 + speed * 0.16)));
           // Colors wake with the light, eased like everything else
           wakeNow += (0.3 + 0.7 * smooth(p) - wakeNow) * 0.06;
           bfly.style.transform = `translate3d(${(bx - 36).toFixed(1)}px, ${(by - 30).toFixed(1)}px, 0) rotate(${(landed ? -6 : headingNow).toFixed(2)}deg) scale(${bscale.toFixed(3)})`;

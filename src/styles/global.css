@@ -92,8 +92,6 @@ html.dawn .night-clock { color: rgba(48, 43, 37, .55); }
 .hero-wordmark { margin: 0; color: #f6ead7; font-size: clamp(5.6rem, 13vw, 11rem); line-height: .78; text-shadow: 0 0 3.5rem rgba(236, 185, 120, .3), 0 2px 22px rgba(20, 12, 6, .5); }
 .hero-motto { margin: 1.4rem 0 0 .3rem; color: rgba(240, 229, 212, .82); font-size: clamp(.78rem, 1.2vw, .95rem); font-weight: 500; letter-spacing: .02em; }
 
-/* mīmo, awake in the room */
-.device-dot { position: absolute; top: 43%; right: 16.5%; z-index: -1; width: .55rem; height: .55rem; border-radius: 50%; background: #ffdca6; box-shadow: 0 0 .8rem .25rem rgba(255, 199, 126, .6), 0 0 3rem 1.1rem rgba(255, 172, 92, .3), 0 0 7rem 2.6rem rgba(255, 150, 70, .12); animation: breathe var(--breath) ease-in-out infinite; }
 
 .scroll-cue { position: absolute; bottom: max(2.25rem, env(safe-area-inset-bottom)); left: 50%; display: flex; flex-direction: column; align-items: center; color: rgba(240, 229, 212, .8); text-decoration: none; transform: translateX(-50%); }
 .scroll-cue::after { width: 1px; height: 2.4rem; background: currentColor; content: ""; animation: cue-drift calc(var(--breath) * 1.2) ease-in-out infinite; }
@@ -173,7 +171,6 @@ html.js footer { background: transparent; }
 .js .night-photo { transform-origin: 60% 40%; animation: photo-settle 7s var(--ease-soft) both; }
 .js .hero-wordmark { animation: rise-in 1.6s var(--ease-soft) .3s both; }
 .js .hero-motto { animation: rise-in 1.6s var(--ease-soft) .7s both; }
-.js .device-dot { animation: breathe var(--breath) ease-in-out infinite, fade-in 2s ease 1.2s both; }
 .js .scroll-cue { animation: fade-in 1.4s ease 1.7s both; }
 .js .night-clock { animation: fade-in 1.4s ease 1.9s both; }
 
@@ -190,7 +187,6 @@ html.js footer { background: transparent; }
 @media (max-width: 40rem) {
   .shell { width: min(100% - 1.5rem, 76rem); }
   .night-photo { object-position: 74% 50%; }
-  .device-dot { top: 46%; right: 22%; }
   .hero-presence { justify-content: flex-start; padding-top: 16svh; }
   .hero-wordmark { font-size: clamp(5rem, 24vw, 6.6rem); }
   .vow-list li { padding-block: 3.6rem; }
@@ -203,7 +199,7 @@ html.js footer { background: transparent; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js [data-reveal] { opacity: 1; transform: none; filter: none; }
-  .device-dot, .scroll-cue::after { animation: none; opacity: .85; }
+  .scroll-cue::after { animation: none; opacity: .85; }
 }
 
 /* ---------------------------------------------------------------- */
