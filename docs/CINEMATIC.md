@@ -1,6 +1,6 @@
 # mīmo teaser — "One Night" cinematic (real-time 3D)
 
-Status: SPEC — awaiting Greg's storyboard sign-off (RACI: R/A on design).
+Status: APPROVED — Slavi driving development. Branch: design/cinematic.
 The current scroll page (design/one-night) ships as the fallback and
 remains the demo baseline until this replaces it.
 
