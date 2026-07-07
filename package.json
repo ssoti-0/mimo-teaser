@@ -15,7 +15,8 @@
     "@tailwindcss/vite": "4.3.0",
     "astro": "6.4.8",
     "lottie-web": "^5.13.0",
-    "tailwindcss": "4.3.0"
+    "tailwindcss": "4.3.0",
+    "three": "^0.185.1"
   },
   "overrides": {
     "vite": "7.3.5"
