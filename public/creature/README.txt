@@ -11,3 +11,13 @@ Picking one (lottiefiles.com):
 
 Remove the file to return to the built-in butterfly. No code changes
 needed either way.
+
+--- 3D render pipeline (preferred) ---
+1. Download a rigged/animated butterfly (CC license) from Sketchfab.
+2. In Blender: import, camera straight above (top-down), Film > Transparent,
+   render the flap loop as PNG frames (12-36 frames covers one full beat).
+3. Run: python3 scripts/make_sprite.py path/to/frames
+   -> creates butterfly-sprite.webp + sprite.json in this folder.
+4. Refresh the site. Detection priority: sprite > lottie json > built-in vector.
+5. CC-BY models require credit: add "Butterfly model by <author>" to the
+   site footer or privacy page before launch.

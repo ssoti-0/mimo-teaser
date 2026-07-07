@@ -210,14 +210,55 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
         doc.classList.toggle('dawn', p > 0.62);
       };
       // ------------------------------------------------------------
-      // The butterfly's journey: guardian above the cot at 21:47,
-      // travels the night with you, lands on the signup form at 07:30.
-      // It follows the scroll with inertia - scroll fast and it lags,
-      // then glides in to catch up. Depth breathes along the path
-      // (scale), wing-beat speed follows its real travel speed, and
-      // its colors return with the light.
+      // The creature. Three tiers, auto-detected at load:
+      //   1. sprite:  /creature/butterfly-sprite.webp + sprite.json
+      //               (rendered from a 3D model - see scripts/make_sprite.py)
+      //   2. lottie:  /creature/butterfly.json
+      //   3. vector:  the built-in inline SVG
+      // All share one flight rig: a Catmull-Rom spline through the night,
+      // inertia glide, wingbeat-coupled bob, heading, dawn colors, landing.
       // ------------------------------------------------------------
       const bfly = document.querySelector('.bfly-journey') as HTMLElement | null;
+      const wings = bfly
+        ? {
+            fl: bfly.querySelector('.fl') as SVGGElement | null,
+            fr: bfly.querySelector('.fr') as SVGGElement | null,
+            hl: bfly.querySelector('.hl') as SVGGElement | null,
+            hr: bfly.querySelector('.hr') as SVGGElement | null,
+          }
+        : null;
+      let bflyAnim: { setSpeed(n: number): void } | null = null;
+      let spriteMeta: { frames: number } | null = null;
+      let spriteEl: HTMLElement | null = null;
+      const mountCreature = async () => {
+        const host = document.querySelector('.bfly-3d') as HTMLElement | null;
+        if (!host) return;
+        try {
+          const meta = await fetch('/creature/sprite.json');
+          if (meta.ok) {
+            const data = await meta.json();
+            if (data && data.frames > 1) {
+              host.innerHTML = '';
+              spriteEl = document.createElement('div');
+              spriteEl.className = 'bfly-sprite';
+              spriteEl.style.backgroundImage = "url('/creature/butterfly-sprite.webp')";
+              spriteEl.style.backgroundSize = `${data.frames * 100}% 100%`;
+              host.appendChild(spriteEl);
+              spriteMeta = { frames: data.frames };
+              return;
+            }
+          }
+        } catch { /* fall through */ }
+        try {
+          const head = await fetch('/creature/butterfly.json', { method: 'HEAD' });
+          if (!head.ok) return;
+          const lottie = (await import('lottie-web')).default;
+          host.innerHTML = '';
+          bflyAnim = lottie.loadAnimation({ container: host, renderer: 'svg', loop: true, autoplay: true, path: '/creature/butterfly.json' });
+        } catch { /* keep the vector butterfly */ }
+      };
+      mountCreature();
+
       type Anchor = { s: number; vx: number; vy: number; scale: number };
       let anchors: Anchor[] = [];
       let landing: { x: number; docY: number } | null = null;
@@ -225,7 +266,7 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
         const vh = window.innerHeight;
         const docMax = document.documentElement.scrollHeight - vh || 1;
         const spec: Array<[string, number, number, number]> = [
-          ['.night-hero', 0.57, 0.30, 1.0],
+          ['.night-hero', 0.57, 0.3, 1.0],
           ['.fear-section', 0.8, 0.22, 0.68],
           ['.vow-list li:nth-child(1)', 0.74, 0.4, 1.22],
           ['.vow-list li:nth-child(2)', 0.28, 0.3, 0.78],
@@ -237,8 +278,8 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
           const el = document.querySelector(sel);
           if (!el) continue;
           const r = el.getBoundingClientRect();
-          const s = Math.min(1, Math.max(0, (r.top + window.scrollY + r.height / 2 - vh / 2) / docMax));
-          anchors.push({ s, vx, vy, scale });
+          const sPos = Math.min(1, Math.max(0, (r.top + window.scrollY + r.height / 2 - vh / 2) / docMax));
+          anchors.push({ s: sPos, vx, vy, scale });
         }
         if (anchors.length) anchors[0].s = 0;
         anchors.sort((a, b) => a.s - b.s);
@@ -249,6 +290,16 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
         }
       };
       const smooth = (t: number) => t * t * (3 - 2 * t);
+      // Catmull-Rom through the waypoints: one continuous curve, no corners
+      const spline = (i: number, t: number) => {
+        const pt = (k: number) => anchors[Math.max(0, Math.min(anchors.length - 1, k))];
+        const [a, b, c, d] = [pt(i - 1), pt(i), pt(i + 1), pt(i + 2)];
+        const t2 = t * t;
+        const t3 = t2 * t;
+        const cr = (p0: number, p1: number, p2: number, p3: number) =>
+          0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+        return { vx: cr(a.vx, b.vx, c.vx, d.vx), vy: cr(a.vy, b.vy, c.vy, d.vy), scale: cr(a.scale, b.scale, c.scale, d.scale) };
+      };
       const flyTarget = (p: number) => {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
@@ -261,44 +312,27 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
             scale: last.scale + (1 - last.scale) * t,
           };
         }
-        let i = 1;
-        while (i < anchors.length - 1 && p > anchors[i].s) i++;
-        const a = anchors[i - 1];
-        const b = anchors[i];
-        const t = smooth((p - a.s) / (b.s - a.s || 1));
-        return {
-          x: (a.vx + (b.vx - a.vx) * t) * vw,
-          y: (a.vy + (b.vy - a.vy) * t) * vh,
-          scale: a.scale + (b.scale - a.scale) * t,
-        };
+        let i = 0;
+        while (i < anchors.length - 2 && p > anchors[i + 1].s) i++;
+        const t = (p - anchors[i].s) / (anchors[i + 1].s - anchors[i].s || 1);
+        const q = spline(i, Math.min(1, Math.max(0, t)));
+        return { x: q.vx * vw, y: q.vy * vh, scale: q.scale };
       };
-      // Pluggable creature: drop a Lottie file at public/creature/butterfly.json
-      // and it replaces the vector art inside the same flight rig. Playback
-      // speed follows travel speed; nothing else changes.
-      let bflyAnim: { setSpeed(n: number): void } | null = null;
-      const mountLottie = async () => {
-        try {
-          const head = await fetch('/creature/butterfly.json', { method: 'HEAD' });
-          if (!head.ok) return;
-          const lottie = (await import('lottie-web')).default;
-          const host = document.querySelector('.bfly-3d') as HTMLElement | null;
-          if (!host) return;
-          host.innerHTML = '';
-          bflyAnim = lottie.loadAnimation({ container: host, renderer: 'svg', loop: true, autoplay: true, path: '/creature/butterfly.json' });
-        } catch { /* keep the vector butterfly */ }
-      };
-      mountLottie();
-
-      // Inertia state
+      // Inertia + creature clock state
       let bx = 0;
       let by = 0;
       let bscale = 1;
       let headingNow = -6;
       let wakeNow = 0.3;
-      let settledFrames = 0;
+      let landedMix = 0;
+      let phase = 0;
+      let flapDur = 0.95;
       let firstFrame = true;
+      let lastTs = 0;
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const loop = () => {
+      const loop = (ts: number) => {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
         const doc = document.documentElement;
         const max = doc.scrollHeight - window.innerHeight;
         const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
@@ -311,8 +345,7 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
             bscale = target.scale;
             firstFrame = false;
           }
-          // The glide: ease toward the target - fast scrolls leave it
-          // behind and it catches up on its own time.
+          // The glide: ease toward the target on its own time
           const k = 0.045;
           const dx = (target.x - bx) * k;
           const dy = (target.y - by) * k;
@@ -322,21 +355,40 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
           const speed = Math.hypot(dx, dy);
           const arrived = Math.hypot(target.x - bx, target.y - by) < 26;
           const landed = p > 0.985 && arrived;
+          landedMix += ((landed ? 1 : 0) - landedMix) * 0.06;
           bfly.classList.toggle('landed', landed);
-          // Face the direction of travel; drift back upright when calm
+          // Face the direction of travel; drift upright when calm
           const targetHeading = speed > 0.3 ? Math.atan2(dy, dx) * 57.2958 + 90 : -6;
           const dh = ((targetHeading - headingNow + 540) % 360) - 180;
           headingNow += dh * 0.06;
-          // Wing-beat follows real travel speed: gliding = slow, hurrying = quicker
-          const flap = landed ? 0 : Math.max(0.55, Math.min(1.4, 1.35 - speed * 0.05));
-          if (flap) bfly.style.setProperty('--flap', `${flap.toFixed(2)}s`);
-          if (bflyAnim) bflyAnim.setSpeed(landed ? 0.3 : Math.max(0.55, Math.min(1.9, 0.55 + speed * 0.16)));
-          // Colors wake with the light, eased like everything else
+          // One shared creature clock: tempo follows travel speed, phase
+          // is continuous so tempo changes never snap the wings
+          const targetFlap = landed ? 4.6 : Math.max(0.55, Math.min(1.4, 1.35 - speed * 0.05));
+          flapDur += (targetFlap - flapDur) * 0.08;
+          phase = (phase + dt / flapDur) % 1;
+          const stroke = Math.sin(phase * Math.PI * 2);
+          const hindStroke = Math.sin((phase - 0.12) * Math.PI * 2);
+          if (spriteMeta && spriteEl) {
+            const frame = Math.floor(phase * spriteMeta.frames) % spriteMeta.frames;
+            spriteEl.style.backgroundPosition = `${(frame * (100 / (spriteMeta.frames - 1))).toFixed(4)}% 0`;
+          } else if (bflyAnim) {
+            bflyAnim.setSpeed(landed ? 0.3 : Math.max(0.55, Math.min(1.9, 0.55 + speed * 0.16)));
+          } else if (wings && wings.fl) {
+            const ampF = 25 - 8 * landedMix;
+            const ampH = 19 - 5 * landedMix;
+            const angF = 35 + ampF * stroke;
+            const angH = 25 + ampH * hindStroke;
+            if (wings.fl) wings.fl.style.transform = `rotateY(${angF.toFixed(2)}deg)`;
+            if (wings.fr) wings.fr.style.transform = `rotateY(${(-angF).toFixed(2)}deg)`;
+            if (wings.hl) wings.hl.style.transform = `rotateY(${angH.toFixed(2)}deg)`;
+            if (wings.hr) wings.hr.style.transform = `rotateY(${(-angH).toFixed(2)}deg)`;
+          }
+          // Flutter physics: the body rises on each wingbeat
+          const bob = -stroke * 7 * (1 - landedMix * 0.85);
           wakeNow += (0.3 + 0.7 * smooth(p) - wakeNow) * 0.06;
-          bfly.style.transform = `translate3d(${(bx - 36).toFixed(1)}px, ${(by - 30).toFixed(1)}px, 0) rotate(${(landed ? -6 : headingNow).toFixed(2)}deg) scale(${bscale.toFixed(3)})`;
           const glow = (0.42 * (1 - wakeNow) + 0.08).toFixed(3);
+          bfly.style.transform = `translate3d(${(bx - 36).toFixed(1)}px, ${(by - 30 + bob).toFixed(1)}px, 0) rotate(${(landed ? -6 : headingNow).toFixed(2)}deg) scale(${bscale.toFixed(3)})`;
           bfly.style.filter = `brightness(${(0.78 + 0.22 * wakeNow).toFixed(3)}) drop-shadow(0 0 14px rgba(255, 205, 140, ${glow}))`;
-          settledFrames = speed < 0.05 && landed ? settledFrames + 1 : 0;
         }
         requestAnimationFrame(loop);
       };
