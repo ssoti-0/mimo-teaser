@@ -166,7 +166,6 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
       ];
       const NIGHT_START = 21 * 60 + 47;
       const NIGHT_SPAN = 24 * 60 + (7 * 60 + 30) - NIGHT_START; // minutes from 21:47 to 07:30
-      let ticking = false;
       const paintNight = () => {
         const doc = document.documentElement;
         const max = doc.scrollHeight - window.innerHeight;
@@ -187,32 +186,33 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
       // ------------------------------------------------------------
       // The butterfly's journey: guardian above the cot at 21:47,
       // travels the night with you, lands on the signup form at 07:30.
-      // Its colors return with the light.
+      // It follows the scroll with inertia - scroll fast and it lags,
+      // then glides in to catch up. Depth breathes along the path
+      // (scale), wing-beat speed follows its real travel speed, and
+      // its colors return with the light.
       // ------------------------------------------------------------
       const bfly = document.querySelector('.bfly-journey') as HTMLElement | null;
-      type Anchor = { s: number; vx: number; vy: number };
+      type Anchor = { s: number; vx: number; vy: number; scale: number };
       let anchors: Anchor[] = [];
       let landing: { x: number; docY: number } | null = null;
-      let tiltNow = 0;
-      let lastBx: number | null = null;
       const computeAnchors = () => {
         const vh = window.innerHeight;
         const docMax = document.documentElement.scrollHeight - vh || 1;
-        const spec: Array<[string, number, number]> = [
-          ['.night-hero', 0.66, 0.26],
-          ['.fear-section', 0.8, 0.22],
-          ['.vow-list li:nth-child(1)', 0.74, 0.4],
-          ['.vow-list li:nth-child(2)', 0.28, 0.3],
-          ['.vow-list li:nth-child(3)', 0.76, 0.28],
-          ['.promise', 0.24, 0.32],
+        const spec: Array<[string, number, number, number]> = [
+          ['.night-hero', 0.66, 0.26, 1.0],
+          ['.fear-section', 0.8, 0.22, 0.68],
+          ['.vow-list li:nth-child(1)', 0.74, 0.4, 1.22],
+          ['.vow-list li:nth-child(2)', 0.28, 0.3, 0.78],
+          ['.vow-list li:nth-child(3)', 0.76, 0.28, 1.28],
+          ['.promise', 0.24, 0.32, 0.82],
         ];
         anchors = [];
-        for (const [sel, vx, vy] of spec) {
+        for (const [sel, vx, vy, scale] of spec) {
           const el = document.querySelector(sel);
           if (!el) continue;
           const r = el.getBoundingClientRect();
           const s = Math.min(1, Math.max(0, (r.top + window.scrollY + r.height / 2 - vh / 2) / docMax));
-          anchors.push({ s, vx, vy });
+          anchors.push({ s, vx, vy, scale });
         }
         if (anchors.length) anchors[0].s = 0;
         anchors.sort((a, b) => a.s - b.s);
@@ -223,61 +223,82 @@ const description = 'mīmo is a quiet layer of care for the baby room. No camera
         }
       };
       const smooth = (t: number) => t * t * (3 - 2 * t);
-      const flyTo = (p: number) => {
-        if (!bfly || anchors.length < 2 || !landing) return;
+      const flyTarget = (p: number) => {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         const last = anchors[anchors.length - 1];
-        let x: number;
-        let y: number;
-        if (p >= last.s) {
+        if (p >= last.s && landing) {
           const t = smooth(Math.min(1, (p - last.s) / (1 - last.s || 1)));
-          x = last.vx * vw + (landing.x - last.vx * vw) * t;
-          y = last.vy * vh + (landing.docY - window.scrollY - last.vy * vh) * t;
-        } else {
-          let i = 1;
-          while (i < anchors.length - 1 && p > anchors[i].s) i++;
-          const a = anchors[i - 1];
-          const b = anchors[i];
-          const t = smooth((p - a.s) / (b.s - a.s || 1));
-          x = (a.vx + (b.vx - a.vx) * t) * vw;
-          y = (a.vy + (b.vy - a.vy) * t) * vh;
+          return {
+            x: last.vx * vw + (landing.x - last.vx * vw) * t,
+            y: last.vy * vh + (landing.docY - window.scrollY - last.vy * vh) * t,
+            scale: last.scale + (1 - last.scale) * t,
+          };
         }
-        const landed = p > 0.985;
-        bfly.classList.toggle('landed', landed);
-        const dx = lastBx === null ? 0 : x - lastBx;
-        lastBx = x;
-        tiltNow += (Math.max(-14, Math.min(14, dx * 0.7)) - tiltNow) * 0.2;
-        bfly.style.transform = `translate3d(${x - 38}px, ${y - 27}px, 0) rotate(${landed ? -6 : tiltNow}deg)`;
-        const wake = 0.3 + 0.7 * smooth(p);
-        bfly.style.filter = `brightness(${wake.toFixed(3)}) saturate(${(0.55 + 0.45 * smooth(p)).toFixed(3)})`;
+        let i = 1;
+        while (i < anchors.length - 1 && p > anchors[i].s) i++;
+        const a = anchors[i - 1];
+        const b = anchors[i];
+        const t = smooth((p - a.s) / (b.s - a.s || 1));
+        return {
+          x: (a.vx + (b.vx - a.vx) * t) * vw,
+          y: (a.vy + (b.vy - a.vy) * t) * vh,
+          scale: a.scale + (b.scale - a.scale) * t,
+        };
       };
-      const paintAll = () => {
-        paintNight();
+      // Inertia state
+      let bx = 0;
+      let by = 0;
+      let bscale = 1;
+      let tiltNow = 0;
+      let wakeNow = 0.3;
+      let settledFrames = 0;
+      let firstFrame = true;
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const loop = () => {
         const doc = document.documentElement;
         const max = doc.scrollHeight - window.innerHeight;
-        flyTo(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
-      };
-      const requestAll = () => {
-        if (!ticking) {
-          ticking = true;
-          requestAnimationFrame(() => {
-            ticking = false;
-            paintAll();
-          });
+        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        paintNight();
+        if (bfly && anchors.length > 1 && !reducedMotion) {
+          const target = flyTarget(p);
+          if (firstFrame) {
+            bx = target.x;
+            by = target.y;
+            bscale = target.scale;
+            firstFrame = false;
+          }
+          // The glide: ease toward the target - fast scrolls leave it
+          // behind and it catches up on its own time.
+          const k = 0.045;
+          const dx = (target.x - bx) * k;
+          const dy = (target.y - by) * k;
+          bx += dx;
+          by += dy;
+          bscale += (target.scale - bscale) * k;
+          const speed = Math.hypot(dx, dy);
+          const arrived = Math.hypot(target.x - bx, target.y - by) < 26;
+          const landed = p > 0.985 && arrived;
+          bfly.classList.toggle('landed', landed);
+          // Tilt into turns, gently
+          tiltNow += (Math.max(-11, Math.min(11, dx * 1.4)) - tiltNow) * 0.08;
+          // Wing-beat follows real travel speed: gliding = slow, hurrying = quicker
+          const flap = landed ? 0 : Math.max(0.55, Math.min(1.4, 1.35 - speed * 0.05));
+          if (flap) bfly.style.setProperty('--flap', `${flap.toFixed(2)}s`);
+          // Colors wake with the light, eased like everything else
+          wakeNow += (0.3 + 0.7 * smooth(p) - wakeNow) * 0.06;
+          bfly.style.transform = `translate3d(${(bx - 38).toFixed(1)}px, ${(by - 27).toFixed(1)}px, 0) rotate(${(landed ? -6 : tiltNow).toFixed(2)}deg) scale(${bscale.toFixed(3)})`;
+          bfly.style.filter = `brightness(${wakeNow.toFixed(3)}) saturate(${(0.4 + wakeNow * 0.6).toFixed(3)})`;
+          settledFrames = speed < 0.05 && landed ? settledFrames + 1 : 0;
         }
+        requestAnimationFrame(loop);
       };
-      addEventListener('scroll', requestAll, { passive: true });
-      addEventListener('resize', () => {
-        computeAnchors();
-        requestAll();
-      }, { passive: true });
+      addEventListener('resize', computeAnchors, { passive: true });
       addEventListener('load', () => {
         computeAnchors();
-        paintAll();
       });
       computeAnchors();
-      paintAll();
+      requestAnimationFrame(loop);
 
       // Scroll-triggered reveals ("the breath" motion system)
       const revealables = document.querySelectorAll('[data-reveal]');
