@@ -43,23 +43,23 @@ const description = 'Prototype of the real-time 3D one-night experience.';
     <p class="cin-clock"><time id="cin-time" datetime="21:47">21:47</time></p>
 
     <!-- HTML beats, choreographed to scroll progress windows -->
-    <div class="cin-beat cin-beat--hero" data-beat="0,0.12">
+    <div class="cin-beat cin-beat--hero" data-beat="0,0.10">
       <h1 class="hero-wordmark" style="font-size:clamp(3.4rem,9vw,7rem);margin:0;color:#f6f1e8;">mīmo</h1>
       <p class="hero-motto" style="color:#e8dcc8;">a quiet layer of care</p>
     </div>
-    <div class="cin-beat cin-beat--left" data-beat="0.14,0.30">
+    <div class="cin-beat cin-beat--left" data-beat="0.16,0.28">
       <p class="eyebrow">The checking loop</p>
       <h2 class="section-title" style="font-size:clamp(1.8rem,3.4vw,2.6rem);">The quiet is what wakes you up.</h2>
       <p>You check. And ten minutes later, you check again.</p>
     </div>
-    <div class="cin-beat cin-beat--right" data-beat="0.32,0.42"><p class="cin-vow">No camera.</p><p>The room is sensed, never filmed.</p></div>
-    <div class="cin-beat cin-beat--left" data-beat="0.44,0.54"><p class="cin-vow">No contact.</p><p>Nothing worn, clipped on, or charged on your baby.</p></div>
-    <div class="cin-beat cin-beat--right" data-beat="0.56,0.66"><p class="cin-vow">No noise.</p><p>No live feed asking to be watched at 3am.</p></div>
-    <div class="cin-beat cin-beat--left" data-beat="0.68,0.82">
+    <div class="cin-beat cin-beat--right" data-beat="0.32,0.44"><p class="cin-vow">No camera.</p><p>The room is sensed, never filmed.</p></div>
+    <div class="cin-beat cin-beat--left" data-beat="0.47,0.57"><p class="cin-vow">No contact.</p><p>Nothing worn, clipped on, or charged on your baby.</p></div>
+    <div class="cin-beat cin-beat--right" data-beat="0.59,0.68"><p class="cin-vow">No noise.</p><p>No live feed asking to be watched at 3am.</p></div>
+    <div class="cin-beat cin-beat--left" data-beat="0.70,0.84">
       <p class="eyebrow">First light</p>
       <h2 class="section-title" style="font-size:clamp(1.8rem,3.4vw,2.6rem);">A quieter way to know the night was okay.</h2>
     </div>
-    <div class="cin-beat cin-beat--end" data-beat="0.9,1">
+    <div class="cin-beat cin-beat--end" data-beat="0.88,1">
       <h2 class="section-title" style="font-size:clamp(2rem,4vw,3rem);">Bring quiet back to the room.</h2>
       <p><a class="button" href="/#waitlist" style="pointer-events:auto;">Join the first homes →</a></p>
     </div>
@@ -76,14 +76,14 @@ const description = 'Prototype of the real-time 3D one-night experience.';
 
     <script>
       // ================================================================
-      // mimo cinematic - the butterfly's night, follow-cam build.
-      // RULE ZERO: the butterfly never leaves the frame. The camera is
-      // her companion; the room is the world passing behind her.
-      // Set: Slavi's curated GLBs (crib, dresser, curtain, cat) +
-      // procedural door light, star mobile, breathing blanket.
+      // mimo cinematic v1 - Slavi's shot contract S0-S6.
+      // MOCK ROOM (placeholders, richer set) - movement + text first,
+      // real assets get swapped in after the motion is approved.
+      // Butterfly = the Blender-rendered sprite (billboard).
+      // Layout per contract: door WEST, dresser NORTH, window EAST
+      // (dawn rises in the east), crib SOUTHEAST, cat CENTER-SOUTH.
       // ================================================================
       import * as THREE from 'three';
-      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const canvas = document.getElementById('cin-canvas') as HTMLCanvasElement | null;
@@ -103,7 +103,7 @@ const description = 'Prototype of the real-time 3D one-night experience.';
 
         const scene = new THREE.Scene();
         scene.background = new THREE.Color(0x171009);
-        scene.fog = new THREE.Fog(0x171009, 6, 14);
+        scene.fog = new THREE.Fog(0x171009, 7, 15);
         const camera = new THREE.PerspectiveCamera(42, 1, 0.03, 40);
         const resize = () => {
           renderer.setSize(innerWidth, innerHeight, false);
@@ -113,39 +113,84 @@ const description = 'Prototype of the real-time 3D one-night experience.';
         addEventListener('resize', resize, { passive: true });
         resize();
 
-        // ---------------- room shell (procedural) ----------------
-        const W = 7;
-        const H = 3.1;
-        const wallMat = new THREE.MeshStandardMaterial({ color: 0x5c4733, roughness: 0.95 });
-        const shell = new THREE.Mesh(new THREE.BoxGeometry(W, H, W), wallMat);
-        shell.material.side = THREE.BackSide;
+        // ---------------- LAYOUT (the contract's compass) ----------------
+        const W = 7, H = 3.1;
+        const DOOR = new THREE.Vector3(-W / 2, 0, 0.8);        // west wall
+        const DRESSER = new THREE.Vector3(-1.2, 0, -W / 2 + 0.35); // north wall
+        const WINDOW = new THREE.Vector3(W / 2, 1.55, -0.8);   // east wall (dawn)
+        const CRIB = new THREE.Vector3(2.0, 0, 1.4);           // southeast
+        const CAT = new THREE.Vector3(-0.5, 0, 1.8);           // center-south
+        const TOY = new THREE.Vector3(CRIB.x, 2.0, CRIB.z);    // above the crib
+        const LAND = new THREE.Vector3(CRIB.x - 0.52, 0.75, CRIB.z); // west rail
+
+        // ---------------- materials ----------------
+        const warm = (c: number, r = 0.95) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0 });
+
+        // ---------------- room shell ----------------
+        const shell = new THREE.Mesh(new THREE.BoxGeometry(W, H, W), warm(0x5c4733));
+        (shell.material as THREE.MeshStandardMaterial).side = THREE.BackSide;
         shell.position.y = H / 2;
         scene.add(shell);
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, W), new THREE.MeshStandardMaterial({ color: 0x3b2b1b, roughness: 1 }));
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, W), warm(0x3b2b1b, 1));
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = 0.001;
         scene.add(floor);
 
-        // door of warm light, west wall
+        // door (west): frame + open slab of hallway light
         const doorGlowMat = new THREE.MeshBasicMaterial({ color: 0xffc98a });
         const door = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.05), doorGlowMat);
-        door.position.set(-W / 2 + 0.02, 1.03, 2.4);
+        door.position.set(DOOR.x + 0.02, 1.03, DOOR.z);
         door.rotation.y = Math.PI / 2;
         scene.add(door);
+        const doorFrameMat = warm(0x2e2114, 0.8);
+        for (const [h2, y2, dz] of [[2.1, 1.05, -0.47], [2.1, 1.05, 0.47]] as const) {
+          const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.06, h2, 0.08), doorFrameMat);
+          jamb.position.set(DOOR.x + 0.03, y2, DOOR.z + dz);
+          scene.add(jamb);
+        }
+        // the open door leaf, ajar into the room
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.02, 0.8), warm(0x4a3826, 0.7));
+        leaf.position.set(DOOR.x + 0.35, 1.02, DOOR.z + 0.62);
+        leaf.rotation.y = -0.9;
+        scene.add(leaf);
 
-        // window on the north wall: the dawn comes from here
+        // dresser (north): body + drawer fronts + handles + plush on top
+        const dresser = new THREE.Group();
+        const dBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, 0.42), warm(0x6b4f33, 0.8));
+        dBody.position.y = 0.475;
+        dresser.add(dBody);
+        for (let i = 0; i < 3; i++) {
+          const front = new THREE.Mesh(new THREE.BoxGeometry(1.03, 0.24, 0.02), warm(0x7a5c3d, 0.75));
+          front.position.set(0, 0.22 + i * 0.28, 0.22);
+          dresser.add(front);
+          const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16), warm(0x2e2114, 0.5));
+          handle.rotation.z = Math.PI / 2;
+          handle.position.set(0, 0.22 + i * 0.28, 0.24);
+          dresser.add(handle);
+        }
+        const plush = new THREE.Mesh(new THREE.SphereGeometry(0.09, 18, 14), warm(0xd9a878));
+        plush.scale.y = 0.85;
+        plush.position.set(-0.32, 1.03, 0);
+        const plushHead = new THREE.Mesh(new THREE.SphereGeometry(0.055, 16, 12), warm(0xe3c39a));
+        plushHead.position.set(-0.32, 1.16, 0.02);
+        dresser.add(plush, plushHead);
+        dresser.position.copy(DRESSER);
+        scene.add(dresser);
+
+        // window (east): frame + waved sheer + glow plane - the dawn source
         const windowGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 1.5), new THREE.MeshBasicMaterial({ color: 0xffe7c4 }));
-        windowGlow.position.set(2.6, 1.55, -W / 2 + 0.02);
+        windowGlow.position.set(WINDOW.x - 0.02, WINDOW.y, WINDOW.z);
+        windowGlow.rotation.y = -Math.PI / 2;
         scene.add(windowGlow);
         (windowGlow.material as THREE.MeshBasicMaterial).color.setScalar(0.05);
-        const frameMat = new THREE.MeshStandardMaterial({ color: 0x4a3826, roughness: 0.8 });
-        for (const [w2, h2, x2, y2] of [[1.5, 0.07, 2.6, 0.82], [1.5, 0.07, 2.6, 2.28], [0.07, 1.55, 1.88, 1.55], [0.07, 1.55, 3.32, 1.55], [0.05, 1.55, 2.6, 1.55]] as const) {
-          const bar = new THREE.Mesh(new THREE.BoxGeometry(w2, h2, 0.05), frameMat);
-          bar.position.set(x2, y2, -W / 2 + 0.04);
+        const frameMat = warm(0x4a3826, 0.8);
+        for (const [w2, h2, y2, dz] of [[1.5, 0.07, WINDOW.y - 0.78, 0], [1.5, 0.07, WINDOW.y + 0.78, 0], [0.07, 1.62, WINDOW.y, -0.75], [0.07, 1.62, WINDOW.y, 0.75], [0.05, 1.62, WINDOW.y, 0]] as const) {
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, h2, w2), frameMat);
+          bar.position.set(WINDOW.x - 0.04, y2, WINDOW.z + dz);
           scene.add(bar);
         }
         const sheer = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.7, 1.75, 24, 1),
+          new THREE.PlaneGeometry(1.75, 1.8, 24, 1),
           new THREE.MeshStandardMaterial({ color: 0xf2e7d2, roughness: 1, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
         );
         {
@@ -154,220 +199,187 @@ const description = 'Prototype of the real-time 3D one-night experience.';
           pos.needsUpdate = true;
           sheer.geometry.computeVertexNormals();
         }
-        sheer.position.set(2.6, 1.55, -W / 2 + 0.12);
+        sheer.position.set(WINDOW.x - 0.14, WINDOW.y, WINDOW.z);
+        sheer.rotation.y = -Math.PI / 2;
         scene.add(sheer);
+
+        // crib (southeast) + mattress + breathing blanket
+        const crib = new THREE.Group();
+        const barMat = warm(0x8a6742, 0.7);
+        for (let i = 0; i <= 10; i++) {
+          for (const dz of [0.34, -0.34]) {
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.55), barMat);
+            bar.position.set(-0.52 + i * 0.104, 0.44, dz);
+            crib.add(bar);
+          }
+        }
+        for (let i = 0; i <= 5; i++) {
+          for (const dx of [0.52, -0.52]) {
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.55), barMat);
+            bar.position.set(dx, 0.44, -0.34 + i * 0.136);
+            crib.add(bar);
+          }
+        }
+        for (const dz of [0.34, -0.34]) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.05, 0.05), barMat);
+          rail.position.set(0, 0.74, dz);
+          crib.add(rail);
+          const low = rail.clone(); low.position.y = 0.16; crib.add(low);
+        }
+        for (const dx of [0.52, -0.52]) {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.73), barMat);
+          rail.position.set(dx, 0.74, 0);
+          crib.add(rail);
+          const low = rail.clone(); low.position.y = 0.16; crib.add(low);
+        }
+        const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.1, 0.66), warm(0xd9c6a8, 1));
+        mattress.position.y = 0.24;
+        crib.add(mattress);
+        crib.position.copy(CRIB);
+        scene.add(crib);
+        const blanket = new THREE.Mesh(new THREE.SphereGeometry(0.17, 28, 20), warm(0xe8dcc8, 1));
+        blanket.scale.set(2.0, 0.32, 1.1);
+        blanket.position.set(CRIB.x + 0.1, 0.32, CRIB.z);
+        scene.add(blanket);
+
+        // the toy above the crib: small star mobile
+        const mobile = new THREE.Group();
+        const starMat = warm(0xd9b183, 0.55);
+        const stringMat = warm(0x7a5f42, 0.8);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          const drop = 0.14 + (i % 2) * 0.1;
+          const string = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.002, drop), stringMat);
+          string.position.set(Math.cos(a) * 0.17, -drop / 2, Math.sin(a) * 0.17);
+          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.018, 1), starMat);
+          star.scale.z = 0.45;
+          star.position.set(Math.cos(a) * 0.17, -drop, Math.sin(a) * 0.17);
+          mobile.add(string, star);
+        }
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.005, 8, 40), stringMat);
+        ring.rotation.x = Math.PI / 2;
+        mobile.add(ring);
+        mobile.position.copy(TOY);
+        scene.add(mobile);
+
+        // carpet + sleeping cat (soft abstract forms), center-south
+        const carpet = new THREE.Mesh(new THREE.CircleGeometry(0.85, 40), warm(0xcbb79b, 1));
+        carpet.rotation.x = -Math.PI / 2;
+        carpet.position.set(CAT.x, 0.004, CAT.z);
+        scene.add(carpet);
+        const cat = new THREE.Group();
+        const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), warm(0x6b4a2e));
+        catBody.scale.set(1.5, 0.62, 1.0);
+        catBody.position.y = 0.1;
+        const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 12), warm(0x75522f));
+        catHead.position.set(0.2, 0.12, 0.06);
+        const earGeo = new THREE.ConeGeometry(0.025, 0.045, 8);
+        const earL = new THREE.Mesh(earGeo, warm(0x5c3f26));
+        earL.position.set(0.24, 0.2, 0.02);
+        const earR = earL.clone(); earR.position.z = 0.1;
+        const tail = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 8, 20, Math.PI * 1.2), warm(0x5c3f26));
+        tail.rotation.x = -Math.PI / 2;
+        tail.position.set(-0.2, 0.06, -0.02);
+        cat.add(catBody, catHead, earL, earR, tail);
+        cat.position.set(CAT.x, 0, CAT.z);
+        cat.rotation.y = 0.5;
+        scene.add(cat);
+
+        // a couple more living details: wall shelf + books (north-east corner)
+        const shelfMat = warm(0x4a3826, 0.8);
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.04, 0.18), shelfMat);
+        shelf.position.set(1.6, 1.7, -W / 2 + 0.1);
+        scene.add(shelf);
+        for (let i = 0; i < 4; i++) {
+          const book = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.2 - (i % 2) * 0.03, 0.14), warm([0xa5825c, 0x8a6742, 0xcbb79b, 0x6b4f33][i], 0.85));
+          book.position.set(1.35 + i * 0.06, 1.82 - (i % 2) * 0.015, -W / 2 + 0.1);
+          book.rotation.z = i === 3 ? -0.18 : 0;
+          scene.add(book);
+        }
 
         // ---------------- lights ----------------
         const doorLight = new THREE.PointLight(0xffb46a, 26, 14, 1.6);
-        doorLight.position.set(-W / 2 + 0.4, 1.2, 2.4);
+        doorLight.position.set(DOOR.x + 0.5, 1.2, DOOR.z);
         scene.add(doorLight);
         scene.add(new THREE.AmbientLight(0x352514, 1.8));
         const sun = new THREE.DirectionalLight(0xffe0b6, 0);
-        sun.position.set(2.6, 2.4, -W / 2);
-        sun.target.position.set(0.5, 0.4, 1.5);
+        sun.position.set(WINDOW.x + 0.5, 2.3, WINDOW.z);
+        sun.target.position.set(0, 0.4, 1.0);
         scene.add(sun, sun.target);
         const mAmb = new THREE.AmbientLight(0xf6ead6, 0);
         scene.add(mAmb);
-
-        // the butterfly carries a little light (fades at dawn)
-        const followFill = new THREE.PointLight(0xffd9a8, 1.4, 1.2, 2);
+        const followFill = new THREE.PointLight(0xffd9a8, 1.2, 1.1, 2);
         scene.add(followFill);
 
-        // ---------------- procedural set pieces ----------------
-        // star mobile above the crib: small rounded stars on thin strings
-        const mobile = new THREE.Group();
-        const starMat = new THREE.MeshStandardMaterial({ color: 0xd9b183, roughness: 0.55 });
-        const stringMat = new THREE.MeshStandardMaterial({ color: 0x7a5f42, roughness: 0.8 });
-        let perchStar: THREE.Object3D | null = null;
-        for (let i = 0; i < 5; i++) {
-          const a = (i / 5) * Math.PI * 2;
-          const drop = 0.16 + (i % 2) * 0.11;
-          const string = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, drop), stringMat);
-          string.position.set(Math.cos(a) * 0.19, -drop / 2, Math.sin(a) * 0.19);
-          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.02, 1), starMat);
-          star.scale.z = 0.45;
-          star.position.set(Math.cos(a) * 0.19, -drop, Math.sin(a) * 0.19);
-          mobile.add(string, star);
-          if (i === 2) perchStar = star;
-        }
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.005, 8, 40), stringMat);
-        ring.rotation.x = Math.PI / 2;
-        mobile.add(ring);
-        scene.add(mobile);
-
-        // toy on the dresser (per storyboard p.1)
-        const toy = new THREE.Group();
-        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 14), new THREE.MeshStandardMaterial({ color: 0xd9a878, roughness: 0.9 }));
-        ball.position.y = 0.055;
-        const block = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.07), new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 0.9 }));
-        block.position.set(0.11, 0.035, 0.02);
-        block.rotation.y = 0.4;
-        toy.add(ball, block);
-        scene.add(toy);
-
-        // breathing blanket (placed into the crib once it loads)
-        const blanket = new THREE.Mesh(
-          new THREE.SphereGeometry(0.17, 28, 20),
-          new THREE.MeshStandardMaterial({ color: 0xe8dcc8, roughness: 1 })
+        // ---------------- the butterfly: Blender sprite billboard ----------------
+        const FRAMES = 24;
+        const tex = new THREE.TextureLoader().load('/creature/butterfly-sprite.webp');
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.repeat.set(1 / FRAMES, 1);
+        tex.magFilter = THREE.LinearFilter;
+        const bf = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.2, 0.2 * (220 / 263)),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.15, side: THREE.DoubleSide, depthWrite: false })
         );
-        blanket.scale.set(2.1, 0.34, 1.15);
-        scene.add(blanket);
-
-        // ---------------- the butterfly ----------------
-        // Brand wings (alpha texture), lying flat like a real top view.
-        // Head faces +Z; wings hinge along the body axis (rotation.z).
-        const texLoader = new THREE.TextureLoader();
-        const wingTex = texLoader.load('/cinematic/assets/wing.png');
-        wingTex.colorSpace = THREE.SRGBColorSpace;
-        const bf = new THREE.Group();
-        const mkWingGeo = () => {
-          const g = new THREE.PlaneGeometry(0.075, 0.13);
-          g.rotateX(-Math.PI / 2);           // lie flat (XZ plane)
-          g.translate(0.0375, 0, 0);         // hinge at body edge
-          return g;
-        };
-        const wingMat = new THREE.MeshStandardMaterial({
-          map: wingTex, alphaTest: 0.3, side: THREE.DoubleSide,
-          roughness: 0.55, emissive: 0xffc98a, emissiveMap: wingTex, emissiveIntensity: 0.5,
-        });
-        const wingL = new THREE.Group();
-        const wingR = new THREE.Group();
-        const wlM = new THREE.Mesh(mkWingGeo(), wingMat);
-        const wrM = new THREE.Mesh(mkWingGeo(), wingMat);
-        wingL.add(wlM);
-        wingR.add(wrM);
-        wingR.rotation.y = Math.PI;          // mirror to the other side
-        const bfBody = new THREE.Mesh(
-          new THREE.CapsuleGeometry(0.006, 0.055, 3, 8),
-          new THREE.MeshStandardMaterial({ color: 0x3a2c1b, roughness: 0.6 })
-        );
-        bfBody.rotation.x = Math.PI / 2;     // body along Z (head +Z)
-        bf.add(wingL, wingR, bfBody);
         scene.add(bf);
+        let frameClock = 0;
 
-        // ---------------- Slavi's set (GLBs) ----------------
-        const loader = new GLTFLoader();
-        const place = (obj: THREE.Object3D, longest: number | null, x: number, z: number, rotY: number) => {
-          const box = new THREE.Box3().setFromObject(obj);
-          const size = new THREE.Vector3();
-          box.getSize(size);
-          if (longest) {
-            const s = longest / Math.max(size.x, size.y, size.z);
-            obj.scale.setScalar(s);
-          }
-          obj.rotation.y = rotY;
-          const box2 = new THREE.Box3().setFromObject(obj);
-          obj.position.y -= box2.min.y;
-          obj.position.x += x - (box2.min.x + box2.max.x) / 2;
-          obj.position.z += z - (box2.min.z + box2.max.z) / 2;
-          return new THREE.Box3().setFromObject(obj);
+        // ---------------- FLIGHT (the contract's path) ----------------
+        const flight = new THREE.CatmullRomCurve3(
+          [
+            new THREE.Vector3(DOOR.x - 0.45, 1.35, DOOR.z),        // outside the door
+            new THREE.Vector3(DOOR.x + 0.35, 1.5, DOOR.z + 0.05),  // S1: entering
+            new THREE.Vector3(-1.6, 1.45, 0.35),                   // S2: mid-room, heading east
+            new THREE.Vector3(0.6, 1.55, 0.7),                     // approach the crib
+            new THREE.Vector3(TOY.x - 0.5, 1.9, TOY.z - 0.25),     // S3: circle the toy...
+            new THREE.Vector3(TOY.x, 2.06, TOY.z - 0.5),           //   behind it (occlusion)
+            new THREE.Vector3(TOY.x + 0.5, 2.0, TOY.z),
+            new THREE.Vector3(TOY.x, 1.95, TOY.z + 0.5),
+            new THREE.Vector3(-0.2, 1.2, 1.5),                     // descend toward the cat
+            new THREE.Vector3(CAT.x + 0.85, 0.75, CAT.z),          // S4: orbit the cat...
+            new THREE.Vector3(CAT.x, 0.7, CAT.z + 0.85),           //   (No contact)
+            new THREE.Vector3(CAT.x - 0.85, 0.72, CAT.z),
+            new THREE.Vector3(CAT.x, 0.78, CAT.z - 0.85),          //   circle done (No noise)
+            new THREE.Vector3(0.4, 0.9, 1.0),                      // S5: on the way to the crib
+            new THREE.Vector3(1.0, 0.85, 1.25),
+            LAND.clone(),                                          // S6: the rail
+          ],
+          false,
+          'centripetal',
+          0.5
+        );
+
+        // ---------------- CAMERA (shot keyframes; S1 = soft push-in) ----------------
+        const CAM: Array<[number, THREE.Vector3]> = [
+          [0.0, new THREE.Vector3(-2.55, 1.78, 3.05)],   // S0 the whole room
+          [0.14, new THREE.Vector3(-2.38, 1.74, 2.86)],  // S1 barely-there push-in
+          [0.2, new THREE.Vector3(-2.6, 1.55, 1.15)],    // S2 behind her
+          [0.3, new THREE.Vector3(-2.2, 1.5, 1.05)],
+          [0.36, new THREE.Vector3(3.1, 1.5, 0.1)],      // S3 opposite side, looking back
+          [0.46, new THREE.Vector3(3.0, 1.45, 0.35)],
+          [0.53, new THREE.Vector3(0.1, 0.85, 3.2)],     // S4 low south, the cat orbit
+          [0.66, new THREE.Vector3(-0.15, 0.8, 3.05)],
+          [0.74, new THREE.Vector3(0.5, 0.5, 2.55)],     // S5 low, from her right
+          [0.86, new THREE.Vector3(0.95, 0.55, 2.35)],
+          [0.9, new THREE.Vector3(0.52, 0.88, CRIB.z + 0.04)], // S6 the rail, morning behind
+          [1.0, new THREE.Vector3(0.72, 0.83, CRIB.z + 0.02)],
+        ];
+        const camAt = (p: number, out: THREE.Vector3) => {
+          let i = 0;
+          while (i < CAM.length - 2 && p > CAM[i + 1][0]) i++;
+          const [p0, a] = CAM[i];
+          const [p1, b] = CAM[i + 1];
+          const t = THREE.MathUtils.smoothstep((p - p0) / Math.max(1e-5, p1 - p0), 0, 1);
+          return out.copy(a).lerp(b, t);
         };
-        const load = (url: string) =>
-          new Promise<THREE.Object3D>((res, rej) => loader.load(url, (g) => res(g.scene), undefined, rej));
 
-        // Flight + camera state, finalized once the crib gives us the rail
-        let flight: THREE.CatmullRomCurve3 | null = null;
-        let camOffsets: THREE.CatmullRomCurve3 | null = null;
-        let landPoint = new THREE.Vector3(1.9, 0.75, -1.55);
-        let landGaze = new THREE.Vector3(1.9, 0.72, -2.2);
-
-        Promise.all([
-          load('/cinematic/assets/baby_crib.glb'),
-          load('/cinematic/assets/dresser.glb'),
-          load('/cinematic/assets/cat_on_carpet.glb'),
-        ])
-          .then(([crib, dresser, cat]) => {
-            const cribBox = place(crib, 1.4, 1.9, -2.0, 0);
-            const dBox = place(dresser, null, -3.0, -0.9, Math.PI / 2);
-            toy.position.set((dBox.min.x + dBox.max.x) / 2 - 0.05, dBox.max.y, (dBox.min.z + dBox.max.z) / 2);
-            place(cat, 1.5, -0.9, 1.35, 0.4);
-            scene.add(crib, dresser, cat);
-
-            // kill any blue that survived in the crib texture: warm-tint override
-            crib.traverse((o: any) => {
-              if (!o.isMesh || !o.material) return;
-              const c = o.material.color;
-              if (c && c.b > c.r * 0.85) {
-                // blue-dominant (the mattress): force warm cream, drop its map
-                o.material.map = null;
-                c.setHex(0xe3d2b8);
-              } else if (c) c.lerp(new THREE.Color(0xb98a5f), 0.12);
-            });
-
-            const front = cribBox.max.z;
-            const lx = cribBox.min.x + (cribBox.max.x - cribBox.min.x) * 0.38;
-            const ray = new THREE.Raycaster(new THREE.Vector3(lx, cribBox.max.y + 0.5, front - 0.035), new THREE.Vector3(0, -1, 0));
-            const hits = ray.intersectObject(crib, true);
-            const railY = hits.length ? hits[0].point.y : cribBox.max.y * 0.72;
-            landPoint.set(lx, railY + 0.01, front - 0.035);
-            landGaze.set(landPoint.x, railY - 0.02, front - 0.9);
-            mobile.position.set((cribBox.min.x + cribBox.max.x) / 2, 2.12, (cribBox.min.z + cribBox.max.z) / 2);
-            blanket.position.set(landPoint.x + 0.25, cribBox.max.y * 0.62, (cribBox.min.z + cribBox.max.z) / 2);
-
-            buildFlight();
-          })
-          .catch(() => {
-            // assets missing: keep a modest fallback so the page never dies
-            buildFlight();
-          });
-
-        function buildFlight() {
-          const start = perchStar
-            ? mobile.localToWorld(perchStar.position.clone())
-            : new THREE.Vector3(1.9, 1.85, -2.0);
-          flight = new THREE.CatmullRomCurve3(
-            [
-              new THREE.Vector3(-3.85, 1.25, 2.4),   // outside: she enters through the door
-              new THREE.Vector3(-3.1, 1.45, 2.3),    // crossing the doorway light
-              new THREE.Vector3(-2.85, 1.2, -0.5),   // to the dresser + toy (checking loop)
-              new THREE.Vector3(-0.6, 1.6, -1.0),    // wide crossing
-              new THREE.Vector3(1.95, 1.15, -1.35),  // near the cot (No camera)
-              new THREE.Vector3(1.45, 2.0, -2.0),    // circling the mobile (No contact)...
-              new THREE.Vector3(1.9, 2.08, -1.55),
-              new THREE.Vector3(2.35, 2.0, -2.05),
-              new THREE.Vector3(1.9, 1.9, -2.45),
-              new THREE.Vector3(0.2, 1.05, 0.7),     // descending toward the cat
-              new THREE.Vector3(-0.9, 0.55, 1.3),    // near the cat (No noise)
-              new THREE.Vector3(0.9, 1.15, -0.5),    // on the way to the crib (first light)
-              landPoint.clone(),                      // finish: the rail
-            ],
-            false,
-            'centripetal',
-            0.5
-          );
-                    // camera SHOTS in world space, wide/close rhythm per the
-          // storyboard; the lens always keeps her in frame (lookAt).
-          camOffsets = new THREE.CatmullRomCurve3(
-            [
-              new THREE.Vector3(1.4, 1.75, 3.15),    // S0 overall room, door on the left
-              new THREE.Vector3(0.6, 1.6, 2.6),
-              new THREE.Vector3(-1.5, 1.35, 0.75),   // S1 close at the dresser/toy
-              new THREE.Vector3(-0.7, 1.65, 1.7),    // S2 wide, her near the cot
-              new THREE.Vector3(0.4, 1.5, 0.6),
-              new THREE.Vector3(0.7, 2.05, -0.55),   // S3 close orbit at the mobile
-              new THREE.Vector3(0.85, 2.0, -0.7),
-              new THREE.Vector3(0.7, 1.9, -0.8),
-              new THREE.Vector3(0.4, 1.5, 0.5),
-              new THREE.Vector3(0.25, 0.9, 2.45),    // S4 low near the cat
-              new THREE.Vector3(0.5, 0.95, 2.3),
-              new THREE.Vector3(2.7, 1.25, 1.0),     // S5 traveling with her to the crib
-              new THREE.Vector3(landPoint.x + 0.06, landPoint.y + 0.05, landPoint.z + 0.85), // S6 the rail
-            ],
-            false,
-            'centripetal',
-            0.5
-          );
-        }
-
-        // dwell:        }
-
-        // dwell: progress slows near the three vows + the farewell
+        // dwell: she slows where the words land
         const dwell = (p: number) => {
           let u = p;
-          const stations: Array<[number, number]> = [[0.2, 0.045], [0.38, 0.045], [0.55, 0.05], [0.74, 0.045], [0.88, 0.03]];
-          for (const [c, w] of stations) {
-            const d = (p - c) / w;
-            if (Math.abs(d) < 1) u -= 0.55 * w * (1 - Math.abs(d)) * Math.sign(d) * (1 - Math.abs(d));
+          const stations: Array<[number, number]> = [[0.22, 0.04], [0.38, 0.045], [0.52, 0.04], [0.62, 0.04], [0.78, 0.035]];
+          for (const [c, w2] of stations) {
+            const d = (p - c) / w2;
+            if (Math.abs(d) < 1) u -= 0.55 * w2 * (1 - Math.abs(d)) * Math.sign(d) * (1 - Math.abs(d));
           }
           return THREE.MathUtils.clamp(u, 0, 1);
         };
@@ -381,67 +393,62 @@ const description = 'Prototype of the real-time 3D one-night experience.';
           return { el, a, b };
         });
         let pNow = 0;
+        let lastTs = 0;
         const bpos = new THREE.Vector3();
         const bnext = new THREE.Vector3();
-        const coff = new THREE.Vector3();
         const cpos = new THREE.Vector3();
         const cgaze = new THREE.Vector3();
+        const ROOM_CENTER = new THREE.Vector3(0.2, 1.0, 0.6);
+        const LAND_GAZE = new THREE.Vector3(CRIB.x + 0.4, 0.68, CRIB.z);
 
         const tick = (ts: number) => {
+          const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+          lastTs = ts;
           const max = document.documentElement.scrollHeight - innerHeight;
           const pT = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
           pNow += (pT - pNow) * 0.06;
           const p = pNow;
 
-          // dawn
-          const dawn = THREE.MathUtils.smoothstep(p, 0.58, 0.94);
+          // dawn progresses across the whole scroll (east window)
+          const dawn = THREE.MathUtils.smoothstep(p, 0.3, 0.92);
           scene.background = new THREE.Color().lerpColors(new THREE.Color(0x171009), new THREE.Color(0xcdb391), dawn);
           (scene.fog as THREE.Fog).color.copy(scene.background as THREE.Color);
-          doorLight.intensity = 18 * (1 - dawn * 0.9);
-          doorGlowMat.color.setHex(0xffc98a).multiplyScalar(1 - dawn * 0.75);
+          doorLight.intensity = 26 * (1 - dawn * 0.9);
+          doorGlowMat.color.setHex(0xffc98a).multiplyScalar(1 - dawn * 0.7);
           sun.intensity = 6.5 * dawn;
           mAmb.intensity = 1.15 * dawn;
-          (windowGlow.material as THREE.MeshBasicMaterial).color.setHex(0xffe7c4).multiplyScalar(0.05 + 0.62 * dawn);
-          wingMat.emissiveIntensity = 0.35 * (1 - dawn) + 0.06;
-          followFill.intensity = 1.4 * (1 - dawn * 0.8);
+          (windowGlow.material as THREE.MeshBasicMaterial).color.setHex(0xffe7c4).multiplyScalar(0.05 + 0.6 * dawn);
 
           // breath: the room's one moving chest
           const breath = Math.sin((ts / 4600) * Math.PI * 2);
-          blanket.scale.y = 0.34 + 0.028 * breath;
-          blanket.position.y += 0; // anchored; scale carries the rise
+          blanket.scale.y = 0.32 + 0.026 * breath;
 
-          if (flight && camOffsets) {
-            const u = dwell(p);
-            const wake = THREE.MathUtils.smoothstep(p, 0.0, 0.05);
-            const fu = Math.min(1, u / 0.985);
-            flight.getPoint(fu, bpos);
-            flight.getPoint(Math.min(1, fu + 0.012), bnext);
+          // she enters on the first scroll (S1); before that, empty room
+          const entered = p > 0.015;
+          bf.visible = entered;
+          const u = dwell(p);
+          const fu = Math.min(1, Math.max(0, (u - 0.02) / 0.955));
+          flight.getPoint(fu, bpos);
+          flight.getPoint(Math.min(1, fu + 0.012), bnext);
+          const landed = p > 0.962;
+          const bob = landed ? 0.004 * breath : Math.sin(ts * 0.012) * 0.012;
+          bf.position.set(bpos.x, bpos.y + bob, bpos.z);
+          bf.quaternion.copy(camera.quaternion); // billboard, hero-angle sprite
+          followFill.position.copy(bf.position).y += 0.1;
+          followFill.intensity = entered ? 1.2 * (1 - dawn * 0.8) : 0;
 
-            const landed = p > 0.965;
-            // wingbeat: asleep -> slow -> flight; landed -> breath rhythm riding the blanket
-            const flapHz = landed ? 0.22 : 0.9 + wake * 3.2;
-            const amp = landed ? 0.5 : 0.15 + wake * 0.95;
-            const flap = Math.abs(Math.sin((ts / 1000) * Math.PI * flapHz)) * amp;
-            wingL.rotation.z = flap + 0.1;
-            wingR.rotation.z = -flap - 0.1;
-            const bob = Math.sin((ts / 1000) * Math.PI * flapHz * 2) * 0.012 * wake * (landed ? 0 : 1);
-            bf.position.set(bpos.x, bpos.y + bob + (landed ? 0.004 * breath : 0), bpos.z);
-            if (!landed) bf.lookAt(bnext);
-            else { bf.rotation.set(0, Math.PI, 0); }
-            followFill.position.copy(bf.position).y += 0.12;
+          // sprite wing clock: flying fast, landed slow
+          frameClock += dt * (landed ? 6 : 26);
+          tex.offset.x = (Math.floor(frameClock) % FRAMES) / FRAMES;
 
-            // shot camera: authored positions, lens locked to her
-            camOffsets.getPoint(fu, coff);
-            cpos.copy(coff);
-            cpos.y = Math.max(0.18, cpos.y);
-            camera.position.lerp(cpos, 0.07);
-            // opening wide shot reads the WHOLE room; gaze eases onto her
-            const roomPull = 1 - THREE.MathUtils.smoothstep(p, 0.04, 0.14);
-            const gazeBlend = THREE.MathUtils.smoothstep(p, 0.9, 0.985);
-            cgaze.copy(bpos).lerp(landGaze, gazeBlend * 0.4);
-            cgaze.lerp(new THREE.Vector3(-0.5, 1.05, -0.3), roomPull * 0.55);
-            camera.lookAt(cgaze);
-          }
+          // camera: authored shots, lens on her (or the room, pre-entry)
+          camAt(p, cpos);
+          camera.position.lerp(cpos, 0.07);
+          const roomPull = 1 - THREE.MathUtils.smoothstep(p, 0.02, 0.1);
+          const gazeBlend = THREE.MathUtils.smoothstep(p, 0.9, 0.98);
+          cgaze.copy(bpos).lerp(LAND_GAZE, gazeBlend * 0.45);
+          cgaze.lerp(ROOM_CENTER, roomPull);
+          camera.lookAt(cgaze);
 
           const minutes = Math.round(NIGHT_START + p * NIGHT_SPAN) % (24 * 60);
           if (clockEl) clockEl.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
