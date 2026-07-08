@@ -311,18 +311,45 @@ const description = 'Prototype of the real-time 3D one-night experience.';
         const followFill = new THREE.PointLight(0xffd9a8, 1.2, 1.1, 2);
         scene.add(followFill);
 
-        // ---------------- the butterfly: Blender sprite billboard ----------------
-        const FRAMES = 24;
-        const tex = new THREE.TextureLoader().load('/creature/butterfly-sprite.webp');
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.repeat.set(1 / FRAMES, 1);
-        tex.magFilter = THREE.LinearFilter;
-        const bf = new THREE.Mesh(
-          new THREE.PlaneGeometry(0.2, 0.2 * (220 / 263)),
-          new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.15, side: THREE.DoubleSide, depthWrite: false })
+        // ---------------- the butterfly: true 3D, readable from any angle ----
+        const wingTex = new THREE.TextureLoader().load('/cinematic/assets/wing.png');
+        wingTex.colorSpace = THREE.SRGBColorSpace;
+        const bf = new THREE.Group();
+        const mkWingGeo = () => {
+          const g = new THREE.PlaneGeometry(0.085, 0.15);
+          g.rotateX(-Math.PI / 2);          // flat, like a real top view
+          g.translate(0.0425, 0, 0);        // hinge at the body
+          return g;
+        };
+        const wingMat = new THREE.MeshStandardMaterial({
+          map: wingTex, alphaTest: 0.3, side: THREE.DoubleSide,
+          roughness: 0.55, emissive: 0xffc98a, emissiveMap: wingTex, emissiveIntensity: 0.45,
+        });
+        const wingL = new THREE.Group();
+        const wingR = new THREE.Group();
+        wingL.add(new THREE.Mesh(mkWingGeo(), wingMat));
+        wingR.add(new THREE.Mesh(mkWingGeo(), wingMat));
+        wingR.rotation.y = Math.PI;
+        const bfBody = new THREE.Mesh(
+          new THREE.CapsuleGeometry(0.0065, 0.06, 3, 8),
+          new THREE.MeshStandardMaterial({ color: 0x3a2c1b, roughness: 0.6 })
         );
+        bfBody.rotation.x = Math.PI / 2;    // body along Z, head +Z
+        const antMat = new THREE.MeshStandardMaterial({ color: 0x2e2114, roughness: 0.5 });
+        for (const dx of [-0.011, 0.011]) {
+          const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0018, 0.05), antMat);
+          ant.position.set(dx, 0.012, 0.05);
+          ant.rotation.x = -1.1;
+          ant.rotation.z = dx > 0 ? -0.35 : 0.35;
+          bf.add(ant);
+        }
+        bf.add(wingL, wingR, bfBody);
         scene.add(bf);
-        let frameClock = 0;
+        let flapPhase = 0;
+        let rollNow = 0;
+        const prevDir = new THREE.Vector3(1, 0, 0);
+        const dirNow = new THREE.Vector3();
+        const landedQuat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.12, Math.PI * 0.72, 0));
 
         // ---------------- FLIGHT (the contract's path) ----------------
         const flight = new THREE.CatmullRomCurve3(
@@ -431,15 +458,43 @@ const description = 'Prototype of the real-time 3D one-night experience.';
           flight.getPoint(fu, bpos);
           flight.getPoint(Math.min(1, fu + 0.012), bnext);
           const landed = p > 0.962;
-          const bob = landed ? 0.004 * breath : Math.sin(ts * 0.012) * 0.012;
-          bf.position.set(bpos.x, bpos.y + bob, bpos.z);
-          bf.quaternion.copy(camera.quaternion); // billboard, hero-angle sprite
+          const settling = THREE.MathUtils.smoothstep(p, 0.9, 0.962); // calm before landing
+          const wake = THREE.MathUtils.smoothstep(p, 0.015, 0.05);
+
+          // FLUTTER PHYSICS -------------------------------------------------
+          // occasional glides: wings hold high, she sails a moment
+          const glideGate = Math.sin(ts * 0.00041) * Math.sin(ts * 0.00097 + 1.7);
+          const gliding = !landed && glideGate > 0.72 ? 1 - THREE.MathUtils.smoothstep(glideGate, 0.72, 0.78) : 1;
+          // wingbeat
+          const wingHz = landed ? 0.22 : 2.1 + wake * 1.3;
+          flapPhase += dt * Math.PI * 2 * wingHz * (gliding * 0.85 + 0.15);
+          const flap = landed
+            ? Math.sin(flapPhase) * 0.45 + 0.55
+            : (Math.abs(Math.sin(flapPhase)) * gliding + (1 - gliding) * 0.15) * (0.25 + wake * 0.95);
+          wingL.rotation.z = flap + 0.08;
+          wingR.rotation.z = -flap - 0.08;
+          // stroke bounce: she rises on each beat, sinks between
+          const bounce = landed ? 0.004 * breath : Math.sin(flapPhase) * 0.02 * wake * gliding * (1 - settling);
+          // wander: never a straight line (two irrational sines per axis)
+          const wf = wake * (1 - settling) * (landed ? 0 : 1);
+          const wx = (Math.sin(ts * 0.00073) * 0.05 + Math.sin(ts * 0.00131 + 2.1) * 0.028) * wf;
+          const wy = (Math.sin(ts * 0.00089 + 1.2) * 0.038 + Math.sin(ts * 0.00157) * 0.02) * wf;
+          const wz = (Math.cos(ts * 0.00067 + 0.6) * 0.05 + Math.cos(ts * 0.00119 + 3.4) * 0.026) * wf;
+          bf.position.set(bpos.x + wx, bpos.y + bounce + wy, bpos.z + wz);
+          // orientation: face travel, BANK into turns
+          if (!landed) {
+            dirNow.copy(bnext).sub(bpos).normalize();
+            bf.lookAt(bnext.x + wx, bnext.y + wy, bnext.z + wz);
+            const turn = prevDir.x * dirNow.z - prevDir.z * dirNow.x; // signed horizontal curvature
+            const rollTarget = THREE.MathUtils.clamp(turn * (dt > 0 ? 0.9 / Math.max(dt, 0.008) : 0), -0.55, 0.55);
+            rollNow += (rollTarget - rollNow) * 0.08;
+            bf.rotateZ(rollNow);
+            prevDir.lerp(dirNow, 0.25).normalize();
+          } else {
+            bf.quaternion.slerp(landedQuat, 0.06); // settle, wings to the lens
+          }
           followFill.position.copy(bf.position).y += 0.1;
           followFill.intensity = entered ? 1.2 * (1 - dawn * 0.8) : 0;
-
-          // sprite wing clock: flying fast, landed slow
-          frameClock += dt * (landed ? 6 : 26);
-          tex.offset.x = (Math.floor(frameClock) % FRAMES) / FRAMES;
 
           // camera: authored shots, lens on her (or the room, pre-entry)
           camAt(p, cpos);

@@ -1,0 +1,287 @@
+---
+import '../styles/global.css';
+
+const title = 'mīmo — the quiet hours';
+const description = 'One night, told quietly. mīmo is a quiet layer of care for the room where your baby sleeps.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#171009" />
+    <link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/logo/favicon.svg" />
+    <title>{title}</title>
+    <style>
+      /* ------------------------------------------------------------
+         the quiet hours — a page that doesn't depict quiet; it is quiet.
+         one breathing light, a story told to the parent, one butterfly.
+         ------------------------------------------------------------ */
+      .q-track { height: 560vh; }
+      .q-stage { position: fixed; inset: 0; overflow: hidden; background: var(--q-bg, #171009); transition: background 0.4s linear; }
+
+      /* the breath: a soft light in the next room */
+      .q-orb {
+        position: absolute; left: 50%; top: 58%;
+        width: min(52vmin, 460px); height: min(52vmin, 460px);
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 48%, rgb(255 190 130 / .32), rgb(255 180 120 / .10) 46%, transparent 70%);
+        filter: blur(2px);
+        animation: q-breath 4.6s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes q-breath {
+        0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: .82; }
+        50% { transform: translate(-50%, -50%) scale(1.045); opacity: 1; }
+      }
+
+      .q-clock { position: fixed; top: 2rem; right: 2.4rem; z-index: 6; margin: 0; font-family: var(--font-display, serif); font-size: 1.2rem; letter-spacing: .16em; color: var(--q-ink, #f6f1e8); opacity: .8; transition: color .4s linear; }
+      .q-mark { position: fixed; top: 1.8rem; left: 2.4rem; z-index: 6; }
+      .q-mark .m { font-family: var(--font-display, serif); font-size: 1.5rem; color: var(--q-ink, #f6f1e8); transition: color .4s linear; }
+      .q-mark .t { font-size: .8rem; letter-spacing: .08em; color: var(--q-ink, #f6f1e8); opacity: .55; margin-top: -2px; transition: color .4s linear; }
+
+      /* story lines */
+      .q-beat {
+        position: fixed; z-index: 4; left: 50%; top: 44%;
+        width: min(88vw, 40rem);
+        transform: translate(-50%, -50%) translateY(16px);
+        text-align: center; opacity: 0;
+        transition: opacity .7s ease, transform .7s ease;
+        pointer-events: none;
+        color: var(--q-ink, #f6f1e8);
+      }
+      .q-beat.on { opacity: 1; transform: translate(-50%, -50%); }
+      .q-beat .line { font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(1.9rem, 4.6vw, 3.4rem); line-height: 1.18; margin: 0; }
+      .q-beat .vow { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.05; }
+      .q-beat .sub { font-size: clamp(1rem, 1.6vw, 1.15rem); opacity: .72; margin-top: 1rem; font-family: inherit; }
+      .q-beat .whisper { font-size: clamp(1rem, 1.8vw, 1.3rem); letter-spacing: .04em; opacity: .6; }
+
+      /* the one butterfly */
+      .q-bf {
+        position: fixed; z-index: 5; left: 0; top: 0;
+        width: 92px; height: 77px;
+        background-image: url('/creature/butterfly-sprite.webp');
+        background-repeat: no-repeat;
+        background-size: 2400% 100%;
+        opacity: 0; pointer-events: none;
+        will-change: transform;
+        filter: drop-shadow(0 2px 10px rgb(23 16 9 / .35));
+      }
+
+      /* the ending: form in morning light */
+      .q-end {
+        position: fixed; z-index: 4; left: 50%; top: 50%;
+        transform: translate(-50%, -50%) translateY(16px);
+        width: min(90vw, 34rem); text-align: center;
+        opacity: 0; transition: opacity .8s ease, transform .8s ease;
+        pointer-events: none; color: var(--q-ink, #f6f1e8);
+      }
+      .q-end.on { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+      .q-end h2 { font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1; margin: 0 0 1.6rem; }
+      .q-form { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+      .q-form input {
+        flex: 1 1 14rem; max-width: 20rem;
+        padding: .95rem 1.15rem; font-size: 1rem;
+        border-radius: .55rem; border: 1px solid rgb(23 16 9 / .25);
+        background: rgb(255 255 255 / .75); color: #171009; outline: none;
+      }
+      .q-form input:focus { border-color: #171009; }
+      .q-form button {
+        position: relative;
+        padding: .95rem 1.5rem; font-size: 1rem; font-weight: 600;
+        border-radius: .55rem; border: none; cursor: pointer;
+        background: #171009; color: #f6f1e8;
+      }
+      .q-form button:hover { background: #2e2114; }
+      .q-note { font-size: .85rem; opacity: .6; margin-top: .9rem; }
+      .q-done { font-family: var(--font-display, serif); font-size: 1.4rem; margin-top: 1rem; display: none; }
+      .q-end.sent .q-form, .q-end.sent .q-note { display: none; }
+      .q-end.sent .q-done { display: block; }
+
+      .q-hint { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 4; width: 1px; height: 44px; background: linear-gradient(to bottom, transparent, var(--q-ink, #f6f1e8)); opacity: .4; animation: q-breath-hint 4.6s ease-in-out infinite; }
+      @keyframes q-breath-hint { 0%,100% { opacity:.18 } 50% { opacity:.5 } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .q-orb, .q-hint { animation: none; }
+        .q-track { height: auto; }
+        .q-stage, .q-beat, .q-end, .q-clock, .q-mark { position: static; transform: none; opacity: 1; }
+        .q-bf { display: none; }
+        body { background: #171009; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="q-stage" aria-hidden="true"><div class="q-orb"></div></div>
+
+    <div class="q-mark"><div class="m">mīmo</div><div class="t">a quiet layer of care</div></div>
+    <p class="q-clock"><time id="q-time" datetime="21:47">21:47</time></p>
+
+    <div class="q-beat" data-beat="0,0.09">
+      <p class="line">21:47. You pull the door until it almost clicks.</p>
+      <p class="sub">scroll, slowly</p>
+    </div>
+    <div class="q-beat" data-beat="0.11,0.2">
+      <p class="line">Now comes the part nobody warned you about&nbsp;—</p>
+      <p class="whisper" style="margin-top:1rem;">the listening.</p>
+    </div>
+    <div class="q-beat" data-beat="0.23,0.34">
+      <p class="line">The quiet is what wakes you up.</p>
+      <p class="sub">You check. And ten minutes later, you check again.</p>
+    </div>
+    <div class="q-beat" data-beat="0.38,0.47">
+      <p class="line vow">No camera.</p>
+      <p class="sub">The room is sensed, never filmed.</p>
+    </div>
+    <div class="q-beat" data-beat="0.51,0.6">
+      <p class="line vow">No contact.</p>
+      <p class="sub">Nothing worn, clipped on, or charged on your baby.</p>
+    </div>
+    <div class="q-beat" data-beat="0.64,0.73">
+      <p class="line vow">No noise.</p>
+      <p class="sub">No live feed asking to be watched at 3am.</p>
+    </div>
+    <div class="q-beat" data-beat="0.77,0.85">
+      <p class="line">A quieter way to know the night was okay.</p>
+    </div>
+
+    <div class="q-end" data-beat="0.89,1" id="q-end">
+      <h2>Bring quiet back to the room.</h2>
+      <form class="q-form" id="q-form">
+        <input type="email" id="q-email" name="email" placeholder="you@example.com" autocomplete="email" required />
+        <button type="submit" id="q-btn">Join the first homes</button>
+      </form>
+      <p class="q-note">Early access, no spam — just first light when mīmo is ready.</p>
+      <p class="q-done">You're in. Sleep well tonight. <span aria-hidden="true">🤍</span></p>
+    </div>
+
+    <div class="q-bf" id="q-bf" aria-hidden="true"></div>
+    <div class="q-hint" aria-hidden="true"></div>
+    <div class="q-track" aria-hidden="true"></div>
+
+    <script>
+      // ---------- firestore waitlist (same store as the main page) ----------
+      const FB_APP = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+      const FB_STORE = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+      const form = document.getElementById('q-form') as HTMLFormElement;
+      const endEl = document.getElementById('q-end')!;
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = (document.getElementById('q-email') as HTMLInputElement).value.trim();
+        if (!email) return;
+        const btn = document.getElementById('q-btn') as HTMLButtonElement;
+        btn.disabled = true;
+        btn.textContent = '…';
+        try {
+          const [{ initializeApp }, { getFirestore, collection, addDoc, serverTimestamp }] = await Promise.all([
+            import(/* @vite-ignore */ FB_APP),
+            import(/* @vite-ignore */ FB_STORE),
+          ]);
+          const app = initializeApp({
+            apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,
+            projectId: import.meta.env.PUBLIC_FIREBASE_PROJECT_ID,
+          });
+          const db = getFirestore(app);
+          await addDoc(collection(db, 'waitlist'), { email, createdAt: serverTimestamp(), source: 'quiet' });
+          endEl.classList.add('sent');
+          landButterflyOnRest();
+        } catch {
+          btn.disabled = false;
+          btn.textContent = 'Join the first homes';
+        }
+      });
+
+      // ---------- the night ----------
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stage = document.querySelector('.q-stage') as HTMLElement;
+      const orb = document.querySelector('.q-orb') as HTMLElement;
+      const clockEl = document.getElementById('q-time');
+      const bf = document.getElementById('q-bf') as HTMLElement;
+      const beats = Array.from(document.querySelectorAll<HTMLElement>('[data-beat]')).map((el) => {
+        const [a, b] = (el.dataset.beat || '0,1').split(',').map(Number);
+        return { el, a, b };
+      });
+
+      const NIGHT_START = 21 * 60 + 47;
+      const NIGHT_SPAN = 24 * 60 + 7 * 60 + 30 - NIGHT_START;
+      const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+      const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+      const smooth = (x: number) => { const t = clamp01(x); return t * t * (3 - 2 * t); };
+
+      // night -> morning palette (warm browns to cream; never blue)
+      const mix = (c1: number[], c2: number[], t: number) => `rgb(${c1.map((v, i) => Math.round(lerp(v, c2[i], t))).join(' ')})`;
+      const NIGHT_BG = [23, 16, 9];
+      const DAY_BG = [246, 241, 232];
+      const NIGHT_INK = [246, 241, 232];
+      const DAY_INK = [23, 16, 9];
+
+      let pNow = 0;
+      let frameF = 0;
+      let lastTs = 0;
+      let landedOnRest = false;
+      function landButterflyOnRest() { landedOnRest = true; }
+
+      const tick = (ts: number) => {
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - innerHeight;
+        const pT = max > 0 ? clamp01(scrollY / max) : 0;
+        pNow += (pT - pNow) * 0.07;
+        const p = pNow;
+
+        // dawn across the whole night
+        const dawn = smooth((p - 0.55) / 0.4);
+        stage.style.setProperty('--q-bg', mix(NIGHT_BG, DAY_BG, dawn));
+        document.body.style.setProperty('--q-ink', mix(NIGHT_INK, DAY_INK, smooth((dawn - 0.45) / 0.25)));
+        stage.style.background = mix(NIGHT_BG, DAY_BG, dawn);
+
+        // the breathing light warms and widens toward morning
+        orb.style.opacity = String(lerp(0.85, 1, dawn));
+        orb.style.width = orb.style.height = `min(${lerp(52, 88, smooth(dawn))}vmin, ${lerp(460, 900, smooth(dawn))}px)`;
+
+        // clock
+        const minutes = Math.round(NIGHT_START + p * NIGHT_SPAN) % (24 * 60);
+        if (clockEl) clockEl.textContent = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+
+        // beats
+        for (const b of beats) b.el.classList.toggle('on', p >= b.a && p <= b.b);
+
+        // ---------- the one butterfly ----------
+        if (!reduced) {
+          const F_IN = 0.66, F_OUT = 0.88;
+          if (p > F_IN) {
+            bf.style.opacity = '1';
+            const btn = document.getElementById('q-btn');
+            const r = btn?.getBoundingClientRect();
+            const endX = r ? r.right - 26 : innerWidth * 0.65;
+            const endY = r ? r.top - 58 : innerHeight * 0.62;
+            if (p < F_OUT) {
+              const t = smooth((p - F_IN) / (F_OUT - F_IN));
+              const x = lerp(innerWidth + 80, endX, t);
+              const baseY = lerp(innerHeight * 0.22, endY, t);
+              const y = baseY + Math.sin(t * Math.PI * 3) * 46 * (1 - t) + Math.sin(ts * 0.004) * 6 * (1 - t);
+              bf.style.transform = `translate(${x}px, ${y}px) rotate(${Math.sin(t * Math.PI * 3) * -10 * (1 - t)}deg)`;
+              frameF += dt * 26; // flying
+            } else {
+              bf.style.transform = `translate(${endX}px, ${endY + Math.sin(ts / 4600 * Math.PI * 2) * 2.5}px)`;
+              frameF += dt * (landedOnRest ? 2.5 : 5); // at rest, breathing
+            }
+          } else {
+            bf.style.opacity = '0';
+          }
+          bf.style.backgroundPosition = `${(Math.floor(frameF) % 24) * (100 / 23)}% 0`;
+        }
+
+        requestAnimationFrame(tick);
+      };
+      if (!reduced) requestAnimationFrame(tick);
+      else {
+        // reduced motion: everything visible, morning palette, no animation
+        document.querySelectorAll('.q-beat, .q-end').forEach((el) => el.classList.add('on'));
+      }
+    </script>
+  </body>
+</html>
