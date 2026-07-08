@@ -1,0 +1,518 @@
+---
+import '../styles/global.css';
+
+const title = 'mīmo — the room, as mīmo sees it';
+const description = 'No faces. No footage. Just warmth, breathing. mīmo is a quiet layer of care.';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#171009" />
+    <link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/logo/favicon.svg" />
+    <title>{title}</title>
+    <style>
+      /* ------------------------------------------------------------
+         warmth: the nursery rendered as a living thermal field at the
+         sensor's true resolution, 60 by 40. one creature in color.
+         ------------------------------------------------------------ */
+      .t-track { height: 620vh; }
+      .t-stage { position: fixed; inset: 0; z-index: 0; background: #171009; }
+      .t-stage canvas { display: block; width: 100%; height: 100%; }
+
+      .t-clock { position: fixed; top: 2rem; right: 2.4rem; z-index: 6; margin: 0; font-family: var(--font-display, serif); font-size: 1.2rem; letter-spacing: .16em; color: var(--t-ink, #f6f1e8); opacity: .82; transition: color .4s linear; }
+      .t-mark { position: fixed; top: 1.8rem; left: 2.4rem; z-index: 6; }
+      .t-mark .m { font-family: var(--font-display, serif); font-size: 1.5rem; color: var(--t-ink, #f6f1e8); transition: color .4s linear; }
+      .t-mark .t { font-size: .8rem; letter-spacing: .08em; color: var(--t-ink, #f6f1e8); opacity: .55; margin-top: -2px; transition: color .4s linear; }
+
+      .t-beat {
+        position: fixed; z-index: 4; left: 50%; top: 42%;
+        width: min(88vw, 42rem);
+        transform: translate(-50%, -50%) translateY(16px);
+        text-align: center; opacity: 0;
+        transition: opacity .7s ease, transform .7s ease;
+        pointer-events: none; color: var(--t-ink, #f6f1e8);
+        text-shadow: 0 1px 22px rgb(23 16 9 / .5);
+      }
+      .t-beat.on { opacity: 1; transform: translate(-50%, -50%); }
+      .t-beat .line { font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(1.9rem, 4.4vw, 3.2rem); line-height: 1.18; margin: 0; }
+      .t-beat .vow { font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1.05; }
+      .t-beat .sub { font-size: clamp(1rem, 1.6vw, 1.15rem); opacity: .74; margin-top: 1rem; }
+      .t-beat .w { display: inline-block; opacity: 0; transform: translateY(.35em); transition: opacity .6s ease, transform .6s ease; }
+      .t-beat.on .w { opacity: 1; transform: none; transition-delay: var(--d, 0ms); }
+      .t-beat.on .vow { animation: t-vowbreath 4.6s ease-in-out infinite; }
+      @keyframes t-vowbreath { 0%, 100% { letter-spacing: -0.004em; } 50% { letter-spacing: .02em; } }
+
+      .t-end {
+        position: fixed; z-index: 4; left: 50%; top: 50%;
+        transform: translate(-50%, -50%) translateY(16px);
+        width: min(90vw, 34rem); text-align: center;
+        opacity: 0; transition: opacity .8s ease, transform .8s ease;
+        pointer-events: none; color: var(--t-ink, #f6f1e8);
+      }
+      .t-end.on { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+      .t-end h2 { font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.1; margin: 0 0 1.6rem; }
+      .t-form { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+      .t-form input { flex: 1 1 14rem; max-width: 20rem; padding: .95rem 1.15rem; font-size: 1rem; border-radius: .55rem; border: 1px solid rgb(23 16 9 / .25); background: rgb(255 255 255 / .78); color: #171009; outline: none; }
+      .t-form input:focus { border-color: #171009; }
+      .t-form button { padding: .95rem 1.5rem; font-size: 1rem; font-weight: 600; border-radius: .55rem; border: none; cursor: pointer; background: #171009; color: #f6f1e8; }
+      .t-form button:hover { background: #2e2114; }
+      .t-note { font-size: .85rem; opacity: .6; margin-top: .9rem; }
+      .t-done { font-family: var(--font-display, serif); font-size: 1.4rem; margin-top: 1rem; display: none; }
+      .t-end.sent .t-form, .t-end.sent .t-note { display: none; }
+      .t-end.sent .t-done { display: block; }
+
+      .t-fallback { position: fixed; inset: 0; z-index: 9; display: none; place-items: center; background: #171009; color: #f6f1e8; text-align: center; padding: 2rem; }
+      html.t-unsupported .t-fallback { display: grid; }
+      .t-hint { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); z-index: 4; width: 1px; height: 44px; background: linear-gradient(to bottom, transparent, var(--t-ink, #f6f1e8)); opacity: .35; animation: t-breathhint 4.6s ease-in-out infinite; }
+      @keyframes t-breathhint { 0%,100% { opacity:.14 } 50% { opacity:.45 } }
+
+      @media (prefers-reduced-motion: reduce) {
+        .t-track { height: auto; }
+        .t-stage, .t-beat, .t-end, .t-clock, .t-mark { position: static; transform: none; opacity: 1; }
+        .t-beat .w { opacity: 1; transform: none; }
+        .t-hint { display: none; }
+        body { background: #171009; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="t-stage" aria-hidden="true"><canvas id="t-canvas"></canvas></div>
+
+    <div class="t-mark"><div class="m">mīmo</div><div class="t">a quiet layer of care</div></div>
+    <p class="t-clock"><time id="t-time" datetime="21:47">21:47</time></p>
+
+    <div class="t-beat" data-beat="0,0.09">
+      <p class="line">The room, as mīmo sees it.</p>
+      <p class="sub">scroll, slowly</p>
+    </div>
+    <div class="t-beat" data-beat="0.12,0.21">
+      <p class="line"><span id="t-openclock">21:47</span>. Two warm footprints by the door, already cooling.</p>
+    </div>
+    <div class="t-beat" data-beat="0.24,0.33">
+      <p class="line">No faces. No footage. Just warmth, breathing.</p>
+    </div>
+    <div class="t-beat" data-beat="0.37,0.46">
+      <p class="line vow">No camera.</p>
+      <p class="sub">There is no image here to leak. Warmth has no face.</p>
+    </div>
+    <div class="t-beat" data-beat="0.5,0.59">
+      <p class="line vow">No contact.</p>
+      <p class="sub">Nothing touches her. The room itself is the sensor.</p>
+    </div>
+    <div class="t-beat" data-beat="0.63,0.71">
+      <p class="line vow">No noise.</p>
+      <p class="sub">Nothing hums, nothing streams, nothing asks to be watched.</p>
+    </div>
+    <div class="t-beat" data-beat="0.75,0.82">
+      <p class="line">Sixty by forty pixels. All it ever needs.</p>
+    </div>
+    <div class="t-beat" data-beat="0.85,0.91">
+      <p class="line">A quieter way to know the night was okay.</p>
+    </div>
+
+    <div class="t-end" data-beat="0.93,1" id="t-end">
+      <h2>Bring quiet back to the room.</h2>
+      <form class="t-form" id="t-form">
+        <input type="email" id="t-email" name="email" placeholder="you@example.com" autocomplete="email" required />
+        <button type="submit" id="t-btn">Join the first homes</button>
+      </form>
+      <p class="t-note">Early access, no spam. Just first light when mīmo is ready.</p>
+      <p class="t-done">You're in. Sleep well tonight.</p>
+    </div>
+
+    <div class="t-fallback">
+      <div>
+        <h1 style="font-family:var(--font-display,serif);font-size:3rem;margin:0;">mīmo</h1>
+        <p>This experience needs WebGL2. <a href="/quiet" style="color:#f6f1e8;">Read the quiet version instead</a>.</p>
+      </div>
+    </div>
+    <div class="t-hint" aria-hidden="true"></div>
+    <div class="t-track" aria-hidden="true"></div>
+
+    <script>
+      import * as THREE from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('t-canvas') as HTMLCanvasElement | null;
+      const gl2 = canvas?.getContext('webgl2');
+      if (!canvas || !gl2 || reduced) {
+        document.documentElement.classList.add('t-unsupported');
+        if (reduced) {
+          document.documentElement.classList.remove('t-unsupported');
+          document.querySelectorAll('.t-beat, .t-end').forEach((el) => el.classList.add('on'));
+        }
+      } else {
+        init(canvas);
+      }
+
+      function init(canvas: HTMLCanvasElement) {
+        // ---------- tuning knobs ----------
+        const TUNE = {
+          wordStagger: 140,
+          nightFrom: 19, nightTo: 5,
+          brushHeat: 0.5,      // how much warmth a touch writes
+          brushRadius: 1.9,    // in sensor cells
+          diffusion: 0.16,     // how fast warmth spreads
+          decay: 0.022,        // how fast the field forgets
+          coolTrace: 0.05,     // her cold-blooded shadow
+          wingspan: 0.42,      // world size of the butterfly
+          flightHeight: 0.55,
+          modelFixX: Math.PI / 2, // if she flies sideways or belly-up,
+          modelFixY: 0,           // these three numbers are the fix
+          modelFixZ: 0,
+        };
+
+        const GW = 60, GH = 40; // the sensor's true resolution
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        const scene = new THREE.Scene();
+        const S = 2; // half-height of the world
+        const camera = new THREE.OrthographicCamera(-2, 2, S, -S, 0.1, 20);
+        camera.position.set(0, 0, 10);
+
+        // ---------- the field ----------
+        const field = new Float32Array(GW * GH);
+        const ambient = new Float32Array(GW * GH).fill(0.05);
+        const texData = new Uint8Array(GW * GH);
+        const tex = new THREE.DataTexture(texData, GW, GH, THREE.RedFormat, THREE.UnsignedByteType);
+        tex.magFilter = THREE.LinearFilter;
+        tex.minFilter = THREE.LinearFilter;
+        tex.needsUpdate = true;
+
+        const idx = (x: number, y: number) => y * GW + x;
+        const splat = (cx: number, cy: number, r: number, amt: number, into = field) => {
+          const x0 = Math.max(0, Math.floor(cx - r * 2)), x1 = Math.min(GW - 1, Math.ceil(cx + r * 2));
+          const y0 = Math.max(0, Math.floor(cy - r * 2)), y1 = Math.min(GH - 1, Math.ceil(cy + r * 2));
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            const d2 = ((x - cx) ** 2 + (y - cy) ** 2) / (r * r);
+            into[idx(x, y)] += amt * Math.exp(-d2);
+          }
+        };
+        const relax = (cx: number, cy: number, r: number, T: number, w: number) => {
+          const x0 = Math.max(0, Math.floor(cx - r * 2)), x1 = Math.min(GW - 1, Math.ceil(cx + r * 2));
+          const y0 = Math.max(0, Math.floor(cy - r * 2)), y1 = Math.min(GH - 1, Math.ceil(cy + r * 2));
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            const g = Math.exp(-(((x - cx) ** 2 + (y - cy) ** 2) / (r * r)));
+            const i = idx(x, y);
+            field[i] += (T - field[i]) * w * g;
+          }
+        };
+        const relaxRect = (x0: number, y0: number, x1: number, y1: number, T: number, w: number) => {
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            const i = idx(x, y);
+            field[i] += (T - field[i]) * w;
+          }
+        };
+
+        // faint warm geometry: the crib outline and door frame live in ambient
+        for (let x = 40; x <= 53; x++) { ambient[idx(x, 11)] += 0.07; ambient[idx(x, 27)] += 0.07; }
+        for (let y = 11; y <= 27; y++) { ambient[idx(40, y)] += 0.07; ambient[idx(53, y)] += 0.07; }
+        for (let y = 13; y <= 27; y++) { ambient[idx(0, y)] += 0.05; ambient[idx(1, y)] += 0.05; }
+        field.set(ambient);
+        // two warm footprints by the door, already cooling
+        splat(7, 20, 1.3, 0.55);
+        splat(9.5, 24, 1.3, 0.5);
+
+        // ---------- the field's face: palette shader ----------
+        const uniforms = {
+          uTex: { value: tex },
+          uDawn: { value: 0 },
+          uUvScale: { value: new THREE.Vector2(1, 1) },
+          uUvOff: { value: new THREE.Vector2(0, 0) },
+        };
+        const plane = new THREE.Mesh(
+          new THREE.PlaneGeometry(4, 4),
+          new THREE.ShaderMaterial({
+            uniforms,
+            vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+            fragmentShader: `
+              varying vec2 vUv; uniform sampler2D uTex; uniform float uDawn;
+              uniform vec2 uUvScale; uniform vec2 uUvOff;
+              void main(){
+                vec2 uv = (vUv - 0.5) * uUvScale + 0.5 + uUvOff;
+                float t = texture2D(uTex, uv).r;
+                t += uDawn * 0.2 * (0.35 + t);
+                vec3 c0 = vec3(0.090, 0.063, 0.035);
+                vec3 c1 = vec3(0.290, 0.184, 0.094);
+                vec3 c2 = vec3(1.000, 0.706, 0.416);
+                vec3 c3 = vec3(0.965, 0.945, 0.910);
+                vec3 c = mix(c0, c1, smoothstep(0.0, 0.35, t));
+                c = mix(c, c2, smoothstep(0.35, 0.72, t));
+                c = mix(c, c3, smoothstep(0.72, 1.0, t));
+                float vig = smoothstep(1.25, 0.45, length(vUv - 0.5) * 1.6);
+                c *= mix(0.82, 1.0, vig);
+                gl_FragColor = vec4(c, 1.0);
+              }`,
+          })
+        );
+        scene.add(plane);
+
+        // cover mapping between screen, plane, and the 60x40 grid
+        let cover = { sx: 1, sy: 1 };
+        const resize = () => {
+          renderer.setSize(innerWidth, innerHeight, false);
+          const a = innerWidth / innerHeight;
+          camera.left = -a * S; camera.right = a * S;
+          camera.updateProjectionMatrix();
+          plane.scale.set(a * S, S, 1);
+          plane.geometry.dispose();
+          plane.geometry = new THREE.PlaneGeometry(2, 2);
+          const texA = GW / GH;
+          if (a > texA) { cover = { sx: 1, sy: texA / a }; } else { cover = { sx: a / texA, sy: 1 }; }
+          uniforms.uUvScale.value.set(cover.sx, cover.sy);
+        };
+        addEventListener('resize', resize, { passive: true });
+        resize();
+
+        const gridFromClient = (px: number, py: number) => {
+          const u = ((px / innerWidth) - 0.5) * cover.sx + 0.5;
+          const v = ((1 - py / innerHeight) - 0.5) * cover.sy + 0.5;
+          return [u * GW, (1 - v) * GH] as const;
+        };
+        const worldFromGrid = (gx: number, gy: number) => {
+          const u = gx / GW, v = 1 - gy / GH;
+          const pu = (u - 0.5) / cover.sx + 0.5;
+          const pv = (v - 0.5) / cover.sy + 0.5;
+          return new THREE.Vector3((pu * 2 - 1) * camera.right, (pv * 2 - 1) * S, TUNE.flightHeight);
+        };
+
+        // ---------- lights for the one creature in color ----------
+        scene.add(new THREE.AmbientLight(0xfff2e0, 1.4));
+        const key = new THREE.DirectionalLight(0xffe7c4, 1.6);
+        key.position.set(1, 2, 4);
+        scene.add(key);
+
+        // ---------- the butterfly (real model; sprite fallback) ----------
+        const bfGroup = new THREE.Group();
+        const bfInner = new THREE.Group();
+        bfInner.rotation.set(TUNE.modelFixX, TUNE.modelFixY, TUNE.modelFixZ);
+        bfGroup.add(bfInner);
+        scene.add(bfGroup);
+        let mixer: THREE.AnimationMixer | null = null;
+        let hoverAction: THREE.AnimationAction | null = null;
+        let idleAction: THREE.AnimationAction | null = null;
+        let bfReady = false;
+        new GLTFLoader().load(
+          '/creature/butterfly.glb',
+          (g) => {
+            const box = new THREE.Box3().setFromObject(g.scene);
+            const size = new THREE.Vector3(); box.getSize(size);
+            const s = TUNE.wingspan / Math.max(size.x, size.y, size.z);
+            g.scene.scale.setScalar(s);
+            bfInner.add(g.scene);
+            mixer = new THREE.AnimationMixer(g.scene);
+            const hover = THREE.AnimationClip.findByName(g.animations, 'hover');
+            const idle = THREE.AnimationClip.findByName(g.animations, 'idle');
+            if (hover) { hoverAction = mixer.clipAction(hover); hoverAction.play(); }
+            if (idle) { idleAction = mixer.clipAction(idle); }
+            bfReady = true;
+          },
+          undefined,
+          () => {
+            // sprite fallback so the page never breaks
+            const t2 = new THREE.TextureLoader().load('/creature/butterfly-sprite.webp');
+            t2.colorSpace = THREE.SRGBColorSpace;
+            t2.repeat.set(1 / 24, 1);
+            const m = new THREE.Mesh(
+              new THREE.PlaneGeometry(TUNE.wingspan, TUNE.wingspan * (220 / 263)),
+              new THREE.MeshBasicMaterial({ map: t2, transparent: true, alphaTest: 0.15, depthWrite: false })
+            );
+            bfInner.rotation.set(0, 0, 0);
+            bfInner.add(m);
+            bfReady = true;
+            (bfGroup as any)._spriteTex = t2;
+          }
+        );
+
+        // her path across the field, in sensor cells
+        const flight = new THREE.CatmullRomCurve3(
+          [
+            new THREE.Vector3(-4, 20, 0),      // enters at the door
+            new THREE.Vector3(8, 18, 0),
+            new THREE.Vector3(24, 12, 0),
+            new THREE.Vector3(44, 15, 0),      // over the crib, near the warmth
+            new THREE.Vector3(50, 22, 0),
+            new THREE.Vector3(36, 26, 0),
+            new THREE.Vector3(22, 31, 0),      // visits the cat
+            new THREE.Vector3(14, 26, 0),
+            new THREE.Vector3(28, 18, 0),
+            new THREE.Vector3(42, 13, 0),      // approach at first light
+            new THREE.Vector3(46.5, 11, 0),    // lands on the crib edge, beside her
+          ],
+          false, 'centripetal', 0.5
+        );
+        const dwell = (p: number) => {
+          let u = p;
+          const st: Array<[number, number]> = [[0.28, 0.04], [0.41, 0.045], [0.54, 0.045], [0.67, 0.045], [0.88, 0.03]];
+          for (const [c, w] of st) {
+            const d = (p - c) / w;
+            if (Math.abs(d) < 1) u -= 0.55 * w * (1 - Math.abs(d)) * Math.sign(d) * (1 - Math.abs(d));
+          }
+          return THREE.MathUtils.clamp(u, 0, 1);
+        };
+
+        // ---------- clock, beats, words ----------
+        const TSTART = (() => {
+          const n = new Date();
+          const night = n.getHours() >= TUNE.nightFrom || n.getHours() < TUNE.nightTo;
+          return night ? n.getHours() * 60 + n.getMinutes() : 21 * 60 + 47;
+        })();
+        const DAWN_AT = 7 * 60 + 30;
+        const TSPAN = (DAWN_AT - TSTART + 1440) % 1440;
+        const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+        const oc = document.getElementById('t-openclock');
+        if (oc) oc.textContent = fmt(TSTART);
+        const clockEl = document.getElementById('t-time');
+
+        document.querySelectorAll<HTMLElement>('.t-beat').forEach((beat) => {
+          let i = 0;
+          beat.querySelectorAll<HTMLElement>('.line, .sub').forEach((el) => {
+            const parts = (el.textContent || '').split(/(\s+)/);
+            el.textContent = '';
+            for (const part of parts) {
+              if (!part || /^\s+$/.test(part)) { el.appendChild(document.createTextNode(part)); continue; }
+              const sp = document.createElement('span');
+              sp.className = 'w';
+              sp.textContent = part;
+              sp.style.setProperty('--d', `${i * TUNE.wordStagger}ms`);
+              el.appendChild(sp);
+              i++;
+            }
+          });
+        });
+        const beats = Array.from(document.querySelectorAll<HTMLElement>('[data-beat]')).map((el) => {
+          const [a, b] = (el.dataset.beat || '0,1').split(',').map(Number);
+          return { el, a, b };
+        });
+
+        // ---------- the visitor writes warmth ----------
+        let px = -1, py = -1;
+        addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+        addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) { px = t.clientX; py = t.clientY; } }, { passive: true });
+        addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) { px = t.clientX; py = t.clientY; } }, { passive: true });
+        addEventListener('touchend', () => { px = -1; py = -1; }, { passive: true });
+
+        // ---------- form ----------
+        const FB_APP = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        const FB_STORE = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+        const form = document.getElementById('t-form') as HTMLFormElement;
+        const endEl = document.getElementById('t-end')!;
+        form?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const email = (document.getElementById('t-email') as HTMLInputElement).value.trim();
+          if (!email) return;
+          const btn = document.getElementById('t-btn') as HTMLButtonElement;
+          btn.disabled = true; btn.textContent = '…';
+          try {
+            const [{ initializeApp }, { getFirestore, collection, addDoc, serverTimestamp }] = await Promise.all([
+              import(/* @vite-ignore */ FB_APP), import(/* @vite-ignore */ FB_STORE),
+            ]);
+            const app = initializeApp({
+              apiKey: import.meta.env.PUBLIC_FIREBASE_API_KEY,
+              projectId: import.meta.env.PUBLIC_FIREBASE_PROJECT_ID,
+            });
+            await addDoc(collection(getFirestore(app), 'waitlist'), { email, createdAt: serverTimestamp(), source: 'warmth' });
+            endEl.classList.add('sent');
+          } catch {
+            btn.disabled = false; btn.textContent = 'Join the first homes';
+          }
+        });
+
+        // ---------- the night ----------
+        let pNow = 0, lastTs = 0, frameF = 0;
+        const bpos = new THREE.Vector3();
+        const bnext = new THREE.Vector3();
+        const smoothf = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
+
+        const tick = (ts: number) => {
+          const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+          lastTs = ts;
+          const max = document.documentElement.scrollHeight - innerHeight;
+          const pT = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+          pNow += (pT - pNow) * 0.065;
+          const p = pNow;
+          const dawn = smoothf((p - 0.55) / 0.4);
+          uniforms.uDawn.value = dawn;
+          const breath = Math.sin((ts / 4600) * Math.PI * 2);
+
+          // persistent warmth: her small chest, rising and falling
+          relax(46, 19, 2.4, 0.86 + 0.07 * breath, 0.2);
+          // the cat, a warm puddle that shifts once, lazily
+          const catShift = smoothf((p - 0.48) / 0.07);
+          relax(21 + 3 * catShift, 30 + catShift, 3.1, 0.62, 0.16);
+          // the window: cold glass that warms with the sun
+          relaxRect(43, 0, 57, 3, 0.02 + 0.78 * dawn, 0.22);
+          // sunlight crawling across the floor
+          if (dawn > 0.02) relax(50 - 5 * dawn, 5 + 15 * dawn, 3 + 3.5 * dawn, 0.58, 0.28 * dawn);
+          // the visitor's warmth
+          if (px >= 0) {
+            const [gx, gy] = gridFromClient(px, py);
+            splat(gx, gy, TUNE.brushRadius, TUNE.brushHeat * dt * 14);
+          }
+
+          // diffusion and forgetting
+          for (let y = 1; y < GH - 1; y++) {
+            for (let x = 1; x < GW - 1; x++) {
+              const i = idx(x, y);
+              const lap = field[i - 1] + field[i + 1] + field[i - GW] + field[i + GW] - 4 * field[i];
+              field[i] += lap * TUNE.diffusion * 0.25;
+            }
+          }
+          for (let i = 0; i < field.length; i++) {
+            field[i] += (ambient[i] - field[i]) * TUNE.decay;
+            const v = field[i];
+            texData[i] = v <= 0 ? 0 : v >= 1 ? 255 : (v * 255) | 0;
+          }
+          tex.needsUpdate = true;
+
+          // ---------- her ----------
+          if (bfReady) {
+            const u = dwell(p);
+            const fu = Math.min(1, Math.max(0, (u - 0.04) / 0.93));
+            flight.getPoint(fu, bpos);
+            flight.getPoint(Math.min(1, fu + 0.015), bnext);
+            const landed = p > 0.955;
+            const w1 = worldFromGrid(bpos.x, bpos.y);
+            const w2 = worldFromGrid(bnext.x, bnext.y);
+            const bob = landed ? 0.004 * breath : Math.sin(ts * 0.01) * 0.015;
+            bfGroup.position.set(w1.x, w1.y + bob, TUNE.flightHeight);
+            const ang = Math.atan2(w2.y - w1.y, w2.x - w1.x);
+            bfGroup.rotation.z = ang - Math.PI / 2;
+            bfGroup.visible = p > 0.015;
+            // her cold-blooded shadow on the field
+            if (bfGroup.visible && !landed) splat(bpos.x, bpos.y, 1.1, -TUNE.coolTrace * dt * 8);
+            if (mixer) {
+              if (landed && idleAction && hoverAction && !idleAction.isRunning()) {
+                hoverAction.fadeOut(0.5); idleAction.reset().fadeIn(0.5).play(); idleAction.timeScale = 0.6;
+              } else if (!landed && hoverAction && idleAction && idleAction.isRunning()) {
+                idleAction.fadeOut(0.3); hoverAction.reset().fadeIn(0.3).play();
+              }
+              mixer.update(dt);
+            }
+            const st = (bfGroup as any)._spriteTex as THREE.Texture | undefined;
+            if (st) { frameF += dt * (landed ? 6 : 26); st.offset.x = (Math.floor(frameF) % 24) / 24; }
+          }
+
+          // ink flips as morning arrives
+          const inkT = smoothf((dawn - 0.55) / 0.25);
+          document.body.style.setProperty('--t-ink', inkT > 0.5 ? '#171009' : '#f6f1e8');
+
+          const minutes = Math.round(TSTART + p * TSPAN) % (24 * 60);
+          if (clockEl) clockEl.textContent = fmt(minutes);
+          for (const b of beats) b.el.classList.toggle('on', p >= b.a && p <= b.b);
+
+          renderer.render(scene, camera);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }
+    </script>
+  </body>
+</html>
